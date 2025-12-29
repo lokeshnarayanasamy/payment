@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+    {% load static %}
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Botlytix - Account Selection (Animated)</title>
+<link rel="icon" href="{% static 'images/Bot_icon-removebg-preview.png' %}">
+<style>
+:root{
+  --botlytix-green:#00A693;
+  --light-gray:#f7f7f7;
+  --dark-background:#121212;
+  --text-color:#222;
+}
+
+/* Page layout */
+*{box-sizing:border-box}
+body{
+  margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  background:linear-gradient(180deg,#f4f7f6 0%, #eef3f2 100%);
+  display:flex; align-items:center; justify-content:center; min-height:100vh;
+  padding:20px;
+}
+
+/* container */
+.container{
+  width:94%; max-width:1200px; display:flex; border-radius:14px; overflow:hidden;
+  box-shadow:0 10px 40px rgba(8,20,20,0.08); background: white;
+}
+
+/* LEFT PANEL */
+.left-panel{
+  flex:1; padding:32px; background:var(--dark-background); color:#fff; display:flex; flex-direction:column;
+  gap:18px; align-items:center; justify-content:center; position:relative;
+  min-height:420px;
+  overflow:visible;
+}
+
+/* Company logo area (top-left inside left-panel) */
+.left-logo{
+  position:absolute; left:20px; top:20px; display:flex; align-items:center; gap:10px;
+  z-index:3;
+}
+.left-logo img{
+  width:68px; height:68px; object-fit:contain; border-radius:10px; background:rgba(255,255,255,0.04); padding:6px;
+  box-shadow:0 6px 18px rgba(0,0,0,0.35);
+}
+.left-logo .org-name{ color:#fff; font-weight:700; font-size:16px; letter-spacing:0.2px; margin-left:6px; }
+
+/* Headline */
+.logo{ color:var(--botlytix-green); font-size:28px; font-weight:800; }
+.headline{ font-size:28px; font-weight:700; margin-top:8px; text-align:center; color:#fff; }
+.subtext{ color: #cbdad6; font-size:15px; text-align:center; max-width:260px; }
+
+/* Mobile mockup with animated payment illustration */
+.mobile-mockup{
+  width:260px; height:420px; border-radius:28px; padding:18px; background:
+    linear-gradient(180deg,#0f1112 0%, #161616 100%);
+  border:6px solid rgba(255,255,255,0.04); display:flex; flex-direction:column; align-items:center;
+  box-shadow: inset 0 -20px 40px rgba(0,0,0,0.6), 0 12px 30px rgba(0,0,0,0.5);
+  position:relative;
+  transform: translateY(0);
+  transition: transform 300ms ease;
+  z-index:2;
+}
+
+/* Animated glowing moving border overlay using ::before */
+.mobile-mockup::before{
+  content: "";
+  position: absolute;
+  inset: -6px;
+  border-radius: 34px;
+  z-index:1;
+  background:
+    conic-gradient(from 0deg at 50% 50%,
+      rgba(0,166,147,0.25),
+      rgba(0,166,147,0.08),
+      rgba(255,255,255,0.02),
+      rgba(0,166,147,0.16),
+      rgba(0,166,147,0.25)
+    );
+  filter: blur(10px);
+  opacity: 0.85;
+  transform-origin: center;
+  animation: rotateBorder 6s linear infinite;
+  pointer-events: none;
+}
+
+/* inner subtle moving stripe (overlay) */
+.mobile-mockup::after{
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 24px;
+  z-index:1;
+  background: linear-gradient(90deg, rgba(255,255,255,0.02) 0%, rgba(255,255,255,0.0) 50%, rgba(255,255,255,0.02) 100%);
+  mix-blend-mode: overlay;
+  animation: slideLight 3.8s linear infinite;
+  pointer-events:none;
+}
+
+/* floating effect */
+.left-panel:hover .mobile-mockup{ transform: translateY(-6px) }
+
+/* mockup header area */
+.mockup-top{ width:100%; display:flex; justify-content:space-between; align-items:center; color:#9fbfb7; margin-bottom:10px; font-size:13px; opacity:0.95; z-index:3 }
+.mockup-top .dot{ width:20px; height:20px; border-radius:50%; background:#ffffff; box-shadow:0 2px 6px rgba(45,127,117,0.45) }
+
+/* main animation stage */
+.animation-stage{ flex:1; width:100%; display:flex; align-items:center; justify-content:center; position:relative; overflow:hidden; z-index:3 }
+
+/* animated card */
+.animated-card{
+  width:200px; height:120px; border-radius:12px; background:linear-gradient(90deg,#ffffff 0%, #eef7f6 100%);
+  box-shadow: 0 10px 30px rgba(2,80,74,0.14); border:1px solid rgba(0,0,0,0.06);
+  display:flex; flex-direction:column; gap:6px; padding:12px; transform-origin:center;
+  animation: cardFloat 3.2s ease-in-out infinite;
+  z-index:4;
+}
+
+/* small card header line */
+.animated-card .line{ height:8px; width:80px; border-radius:6px; background: linear-gradient(90deg,#d9f1ee,#baf0e6); opacity:0.95 }
+
+/* amount */
+.animated-card .amount{ font-weight:800; color:#052422; font-size:22px; margin-top:6px }
+
+/* coins */
+.coins{
+  position:absolute; right:10px; bottom:36px; display:flex; flex-direction:column; gap:8px; align-items:flex-end;
+  z-index:4;
+}
+.coin{
+  width:42px; height:42px; border-radius:50%; background: linear-gradient(180deg,#ffd27a,#ffb24b);
+  display:flex; align-items:center; justify-content:center; font-weight:700; color:#4b2b00;
+  transform: translateX(30px); opacity:0;
+  animation: coinMove 2.2s linear infinite;
+}
+.coin:nth-child(1){ animation-delay:0.06s }
+.coin:nth-child(2){ animation-delay:0.36s }
+.coin:nth-child(3){ animation-delay:0.66s }
+
+/* processing pulse */
+.processing-dot{
+  position:absolute; left:12px; bottom:30px; width:12px; height:12px; border-radius:50%;
+  background:rgba(255,255,255,0.12); box-shadow:0 6px 18px rgba(0,0,0,0.4);
+  animation: pulse 1.6s infinite ease-in-out;
+  z-index:4;
+}
+
+/* success check (hidden by default) */
+.success-badge{
+  position:absolute; top:22px; right:22px; background:rgba(255,255,255,0.06); padding:8px 10px; border-radius:8px;
+  display:flex; align-items:center; gap:8px; color:#dff6ef; font-weight:700; font-size:13px; opacity:0; transform: translateY(-8px);
+  transition:all 220ms ease;
+  z-index:5;
+}
+.success-badge.show{ opacity:1; transform: translateY(0); }
+
+/* keyframes */
+@keyframes cardFloat{
+  0%{ transform: translateY(0) rotate(-1deg); }
+  50%{ transform: translateY(-10px) rotate(0deg); }
+  100%{ transform: translateY(0) rotate(1deg); }
+}
+@keyframes coinMove{
+  0%{ transform: translateX(26px) translateY(0) scale(.9); opacity:0; }
+  20%{ transform: translateX(0px) translateY(-6px) scale(1.03); opacity:1; }
+  70%{ transform: translateX(-16px) translateY(-26px) scale(.96); opacity:0.9; }
+  100%{ transform: translateX(-42px) translateY(-60px) scale(.6); opacity:0; }
+}
+@keyframes pulse{
+  0%{ transform: scale(.95); opacity:0.7; background:rgba(255,255,255,0.06); }
+  50%{ transform: scale(1.35); opacity:0.25; background:rgba(0,166,147,0.28); }
+  100%{ transform: scale(.95); opacity:0.7; background:rgba(255,255,255,0.06); }
+}
+/* border rotate */
+@keyframes rotateBorder{
+  from{ transform: rotate(0deg); }
+  to{ transform: rotate(360deg); }
+}
+/* light stripe slide */
+@keyframes slideLight{
+  0%{ background-position: 0% 50%; }
+  50%{ background-position: 100% 50%; }
+  100%{ background-position: 0% 50%; }
+}
+
+/* RIGHT PANEL (form) */
+.right-panel{ flex:1; padding:40px 48px; display:flex; flex-direction:column; justify-content:center; }
+.form-header h2{ font-size:26px; color:var(--text-color); margin:0 0 22px 0; }
+.form-group{ margin-bottom:18px; }
+label{ color:var(--text-color); display:block; font-weight:600; margin-bottom:8px; }
+
+/* text inputs */
+input[type="text"], input[type="email"]{
+  width:100%; padding:12px 14px; border-radius:10px; border:1px solid #e6e6e6; background:#fafafa;
+  font-size:15px;
+  transition: box-shadow .18s ease, border-color .18s ease, background .18s ease;
+}
+
+/* email-specific style (icon-like left) */
+.input-email-wrap{
+  position:relative;
+}
+.input-email-wrap .email-icon{
+  position:absolute; left:12px; top:50%; transform:translateY(-50%); width:18px; height:18px; opacity:0.6;
+}
+input[type="email"]{ padding-left:42px; }
+
+/* focus styles */
+input[type="text"]:focus, input[type="email"]:focus{
+  outline:none; border-color:var(--botlytix-green); background:#fff; box-shadow:0 8px 28px rgba(0,166,147,0.06);
+}
+
+/* business type */
+.business-type-selector{ display:flex; gap:12px; }
+.business-type-selector input[type="radio"]{ display:none }
+.radio-tile-label{ display:flex; gap:10px; align-items:center; flex:1; padding:12px; border-radius:10px; border:1px solid #e7e7e7; cursor:pointer; background:white }
+.radio-tile-label svg{ width:28px; height:28px }
+.business-type-selector input[type="radio"]:checked + label{ border-color:var(--botlytix-green); box-shadow:0 6px 18px rgba(0,166,147,0.08) }
+
+/* preview text inside form */
+.preview-text{ position:absolute; right:14px; top:46px; color:var(--botlytix-green); font-weight:700; cursor:pointer }
+.continue-btn{ margin-top:8px; background:var(--botlytix-green); color:#fff; border:none; padding:12px 14px; border-radius:10px; font-weight:700; cursor:pointer }
+
+/* center back link */
+.back-link{ display:block; text-align:center; margin-top:12px; color:var(--botlytix-green); font-weight:700; text-decoration:none; }
+
+/* Modal styling (re-using previous) */
+.modal-overlay{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,0.66); z-index:1500 }
+.modal-overlay.active{ display:flex }
+.preview-modal{ width:92%; max-width:680px; background:#fff; border-radius:12px; padding:16px; box-shadow:0 16px 50px rgba(2,20,16,0.25) }
+.modal-header{ display:flex; justify-content:space-between; align-items:center; }
+.close-btn{ background:none; border:none; font-size:26px; color:#666; cursor:pointer }
+
+/* Carousel slides simplified for modal */
+.carousel{ margin-top:12px; overflow:hidden; }
+.slides{ display:flex; transition:transform .32s ease }
+.slide{ min-width:100%; padding:12px }
+.preview-card{ border-radius:10px; padding:12px; border:1px solid #efefef; background:#fff }
+
+/* Modal footer */
+.modal-footer{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:14px }
+.nav-dots{ display:flex; gap:8px; }
+.nav-dot{ width:10px; height:10px; border-radius:50%; background:#e0e0e0; cursor:pointer }
+.nav-dot.active{ background:var(--botlytix-green) }
+
+/* success animation inside modal when Get It clicked */
+.payment-processing{
+  display:flex; gap:10px; align-items:center;
+  padding:10px; border-radius:8px; background:linear-gradient(90deg,#e9fff9,#f3fff6);
+  color: #055043; font-weight:700;
+}
+
+/* Responsive */
+@media (max-width:900px){
+  .container{ flex-direction:column; }
+  .left-panel{ order:1; padding:20px 18px; min-height:300px }
+  .right-panel{ order:2; padding:20px }
+  .mobile-mockup{ width:200px; height:320px }
+}
+
+ .continue-btn {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--botlytix-green);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+        .continue-btn:hover { background-color: #008f7e; }
+
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- LEFT -->
+  <div class="left-panel">
+    <!-- Company logo (show if provided) -->
+    <div class="left-logo"  >
+     
+        <img src="{% static 'images/botlyticx.png' %}" alt="logo">
+      
+    </div>
+
+    <div class="logo">Botlytix</div>
+    <div class="headline">Analytics with Clarity</div>
+    <div class="subtext">One platform to simplify your payment & revenue management.</div>
+
+    <div class="mobile-mockup" aria-hidden="false">
+      <div class="mockup-top"><div class="dot"><img width="100%" src="{% static 'images/Bot_icon-removebg-preview.png' %}" alt="logo"></div><div style="opacity:.9">Payments · Dashboard</div></div>
+
+      <div class="animation-stage" id="animationStage">
+        <!-- animated card -->
+        <div class="animated-card" id="animatedCard" role="img" aria-label="Payment card animation">
+          <div class="line"></div>
+          <div style="display:flex; justify-content:space-between; align-items:center">
+            <div style="font-size:12px; color:#507f77">Invoice • #INV-98233A</div>
+            <div style="font-size:12px; color:#507f77">Due</div>
+          </div>
+          <div class="amount">₹4,200</div>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-top:4px; font-size:12px; color:#4a6a66">
+            <div>Orchid's Public School</div>
+            <div style="background:var(--botlytix-green); color:white; padding:6px 8px; border-radius:8px; font-weight:700; font-size:12px">Pay</div>
+          </div>
+        </div>
+
+        <!-- coins -->
+        <div class="coins" aria-hidden="true">
+          <div class="coin">₹</div>
+          <div class="coin">₹</div>
+          <div class="coin">₹</div>
+        </div>
+
+        <!-- processing dot -->
+        <div class="processing-dot" title="Processing"></div>
+
+        <!-- success badge toggled from JS -->
+        <div class="success-badge" id="successBadge"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-right:6px"><path d="M20 6L9 17l-5-5" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg> Payment ready</div>
+      </div>
+
+      <div style="width:100%; margin-top:14px; display:flex; gap:8px; justify-content:center; align-items:center">
+        <div style="font-size:12px; color:#8cdccd">Secure • Encrypted</div>
+        <div style="font-size:12px; color:#8cdccd">•</div>
+        <div style="font-size:12px; color:#8cdccd">UPI / Card / Netbanking</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- RIGHT (form) -->
+  <div class="right-panel">
+    <div class="form-header">
+      <h2>Help us get to know you</h2>
+    </div>
+
+    <form method="post" action="{% url 'select_account' %}">
+      {% csrf_token %}
+      <div class="form-group">
+        <label for="full_name">Tell us your name</label>
+        <input type="text" id="full_name" name="full_name" placeholder="Enter your name" value="{{ full_name }}" required>
+      </div>
+
+      <div class="form-group">
+        <label>Business Type</label>
+        <div class="business-type-selector">
+          <input type="radio" id="individual" name="business_type" value="Individual" required {% if business_type == 'Individual' %}checked{% endif %}>
+          <label class="radio-tile-label" for="individual">
+            <!-- person icon -->
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 12a4 4 0 100-8 4 4 0 000 8z" stroke="#3b3b3b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 20a8 8 0 0116 0" stroke="#3b3b3b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>Individual</div>
+          </label>
+
+          <input type="radio" id="organization" name="business_type" value="Organization" {% if business_type == 'Organization' %}checked{% endif %}>
+          <label class="radio-tile-label" for="organization">
+            <!-- building icon -->
+            <svg viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="13" rx="2" stroke="#3b3b3b" stroke-width="1.2"/><path d="M9 10h.01M15 10h.01M12 10h.01M9 14h.01M15 14h.01" stroke="#3b3b3b" stroke-width="1.4" stroke-linecap="round"/></svg>
+            <div>Organization</div>
+          </label>
+        </div>
+      </div>
+
+      <div class="form-group input-email-wrap">
+        <label for="business_email">Email</label>
+        <!-- small email icon (inline SVG) -->
+        <svg class="email-icon" viewBox="0 0 24 24" fill="none"><path d="M3 8.5v7.5a2 2 0 002 2h14a2 2 0 002-2V8.5" stroke="#7b7b7b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21 6H3l9 7 9-7z" stroke="#7b7b7b" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <input type="email" id="business_email" name="business_email" placeholder="Enter your business Email" value="{{ business_email }}" required>
+      </div>
+
+      <div class="form-group business-name-group" style="position:relative">
+        <label for="business_name">Business Name</label>
+        <input type="text" id="business_name" name="business_name" placeholder="Enter your business name" value="{{ business_name }}" required>
+        <span class="preview-text" id="openModalBtn" role="button" tabindex="0">Preview</span>
+        <p style="font-size:12px; color:#8a8a8a; margin-top:8px">This name will appear on invoices and reports.</p>
+      </div>
+
+      <button type="submit" class="continue-btn">Continue</button>
+      <a href="#" class="back-link">&lt; Back</a>
+    </form>
+  </div>
+</div>
+
+<!-- Modal preview (re-using earlier modal content & carousel) -->
+<div class="modal-overlay" id="previewModal" aria-hidden="true" role="dialog">
+  <div class="preview-modal" role="document">
+    <div class="modal-header">
+      <h3>Preview</h3>
+      <button class="close-btn" id="closeModalBtn" aria-label="Close">&times;</button>
+    </div>
+
+    <div class="carousel">
+      <div class="slides" id="slidesContainer" style="transform:translateX(0%)">
+        <div class="slide">
+          <div class="preview-card">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+              <div style="font-weight:800; color:var(--botlytix-green); font-size:16px">Botlytix</div>
+              <div style="font-size:12px; color:#666">You can add logo later</div>
+            </div>
+            <div style="margin-top:10px; padding:12px; background:linear-gradient(90deg,#e8fffb,#f5fff9); border-radius:8px">
+              <div style="font-size:14px; color:#055043">Hi there, Greetings from Botlytix</div>
+              <div style="font-weight:800; font-size:18px; margin-top:6px" id="previewBusinessNameDisplay">Your Business Name</div>
+              <div style="margin-top:6px">has requested a payment of <strong>₹4,200</strong>.</div>
+            </div>
+            <div style="margin-top:12px; color:#444; font-size:13px">
+              Invoice #: #INV-98233A-01<br>
+              Transaction: TRX-7890123987654765
+            </div>
+          </div>
+        </div>
+
+        <div class="slide">
+          <div class="preview-card">
+            <div style="font-weight:700; color:#333">Payment Link</div>
+            <div style="margin-top:8px">Customer: <strong id="previewBusinessNameDisplay2">Your Business Name</strong></div>
+            <div style="margin-top:10px; font-size:20px; font-weight:800">₹4,200</div>
+            <div style="margin-top:10px; color:#666">Due: 12 Jan, 2025</div>
+          </div>
+        </div>
+
+        <div class="slide">
+          <div class="preview-card">
+            <div style="font-weight:700; color:#333">Receipt</div>
+            <div style="margin-top:8px">Paid by: <strong id="previewBusinessNameDisplay3">Your Business Name</strong></div>
+            <div style="margin-top:10px; color:#666">Method: UPI / Card</div>
+            <div style="margin-top:10px; font-weight:800">Status: Pending</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="back-btn" id="modalBackBtn">Back</button>
+      <div class="nav-dots" id="navDots">
+        <span class="nav-dot active" data-index="0"></span>
+        <span class="nav-dot" data-index="1"></span>
+        <span class="nav-dot" data-index="2"></span>
+      </div>
+      <button class="next-btn" id="modalNextBtn">Get It</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- modal + carousel ---------- */
+const openModalBtn = document.getElementById('openModalBtn');
+const previewModal = document.getElementById('previewModal');
+const closeModalBtn = document.getElementById('closeModalBtn');
+const slidesContainer = document.getElementById('slidesContainer');
+const navDots = Array.from(document.querySelectorAll('.nav-dot'));
+const modalBackBtn = document.getElementById('modalBackBtn');
+const modalNextBtn = document.getElementById('modalNextBtn');
+const businessNameInput = document.getElementById('business_name');
+const previewBusinessNameDisplay = document.getElementById('previewBusinessNameDisplay');
+const previewBusinessNameDisplay2 = document.getElementById('previewBusinessNameDisplay2');
+const previewBusinessNameDisplay3 = document.getElementById('previewBusinessNameDisplay3');
+
+let currentIndex = 0;
+const totalSlides = slidesContainer.children.length;
+
+function showSlide(idx){
+  if(idx < 0) idx = totalSlides - 1;
+  if(idx >= totalSlides) idx = 0;
+  currentIndex = idx;
+  const pct = -idx * 100;
+  slidesContainer.style.transform = `translateX(${pct}%)`;
+  navDots.forEach((d,i)=> d.classList.toggle('active', i===idx));
+}
+
+function openModal(){
+  const name = businessNameInput.value.trim() || "Your Business Name";
+  previewBusinessNameDisplay.textContent = name;
+  previewBusinessNameDisplay2.textContent = name;
+  previewBusinessNameDisplay3.textContent = name;
+  previewModal.classList.add('active');
+  // focus on close button for accessibility
+  closeModalBtn.focus();
+  showSlide(0);
+}
+
+function closeModal(){ previewModal.classList.remove('active'); }
+
+openModalBtn.addEventListener('click', openModal);
+openModalBtn.addEventListener('keydown', e => { if(e.key==='Enter' || e.key===' ') { e.preventDefault(); openModal(); }});
+closeModalBtn.addEventListener('click', closeModal);
+modalBackBtn.addEventListener('click', closeModal);
+previewModal.addEventListener('click', e => { if(e.target === previewModal) closeModal(); });
+
+// nav dots
+navDots.forEach(dot => {
+  dot.addEventListener('click', ()=> showSlide(Number(dot.dataset.index)));
+});
+
+// keyboard arrows
+document.addEventListener('keydown', e=>{
+  if(!previewModal.classList.contains('active')) return;
+  if(e.key==='ArrowLeft') showSlide(currentIndex-1);
+  if(e.key==='ArrowRight') showSlide(currentIndex+1);
+  if(e.key==='Escape') closeModal();
+});
+
+/* ---------- left-side interactive payment animation hooks ---------- */
+const animatedCard = document.getElementById('animatedCard');
+const successBadge = document.getElementById('successBadge');
+const coins = document.querySelectorAll('.coin');
+
+// When modal's Get It clicked -> simulate payment processing and show success badge
+modalNextBtn.addEventListener('click', (e) => {
+  // animate left mockup to show processing -> success
+  animatedCard.style.transition = 'transform 240ms ease';
+  animatedCard.style.transform = 'scale(0.98) translateY(-6px)';
+  // trigger coins quickly
+  coins.forEach((c, i) => {
+    c.style.animation = 'coinMove 1.6s linear ' + (i*0.08) + 's 1';
+  });
+
+  // show small processing indicator inside modal before closing
+  modalNextBtn.disabled = true;
+  modalNextBtn.textContent = 'Processing...';
+
+  setTimeout(() => {
+    // show success badge on left
+    successBadge.classList.add('show');
+
+    // restore card transform
+    animatedCard.style.transform = '';
+    // re-enable button, close modal after small delay
+    modalNextBtn.textContent = 'Get It';
+    modalNextBtn.disabled = false;
+
+    // show a quick "payment processed" state in modal (replace slides with success temporarily)
+    const originalSlides = slidesContainer.innerHTML;
+    slidesContainer.innerHTML = `<div class="slide"><div class="preview-card"><div style="font-weight:800;color:var(--botlytix-green);font-size:18px">Payment Link Sent</div><div style="margin-top:10px">We have generated a secure payment link and sent it to the customer.</div></div></div>`;
+    showSlide(0);
+
+    setTimeout(()=> {
+      // restore slides and close modal
+      slidesContainer.innerHTML = originalSlides;
+      // repopulate names (since we replaced innerHTML)
+      previewBusinessNameDisplay.textContent = businessNameInput.value.trim() || "Your Business Name";
+      previewBusinessNameDisplay2.textContent = businessNameInput.value.trim() || "Your Business Name";
+      previewBusinessNameDisplay3.textContent = businessNameInput.value.trim() || "Your Business Name";
+      closeModal();
+    }, 1600);
+
+  }, 1200);
+});
+
+/* keep coins anim looping subtle even when not in processing */
+/* hide success badge when user hovers left panel to demo fresh state */
+const leftPanel = document.querySelector('.left-panel');
+leftPanel.addEventListener('mouseenter', ()=> successBadge.classList.remove('show'));
+</script>
+</body>
+</html>

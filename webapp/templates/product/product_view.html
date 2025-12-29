@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Product — {{ product.name }}{% endblock %}
+
+{% block content %}
+
+<div class="product-page">
+  <div class="product-hero">
+    <div class="hero-inner container d-flex align-items-center gap-4">
+      
+
+      <div class="hero-meta flex-grow-1">
+        <h1 class="product-title">{{ product.name }}</h1>
+        <p class="muted">SKU: <strong>{{ product.sku|default:'N/A' }}</strong> • Category: <strong>{{ product.category|default:'Uncategorized' }}</strong></p>
+      </div>
+
+      <div class="hero_actions">
+        <a  href="{% url 'product_list' %}" class="back-link btn btn-outline-light" title="Back to products">
+        <i class="bi bi-arrow-left-circle"></i>
+        <span>Back</span>
+      </a>
+      </div>
+      
+    </div>
+  </div>
+
+  <div class="container mt-4">
+    <div class="row gx-4">
+      <div class="col-lg-5">
+        <div class="image-panel shadow-sm rounded-3 p-3 bg-white">
+          {% if product.image %}
+            <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid rounded-2 product-image">
+          {% else %}
+            <div class="no-image d-flex align-items-center justify-content-center rounded-2">No Image</div>
+          {% endif %}
+
+          <div class="badges d-flex gap-2 mt-3">
+            {% if product.discount_price %}
+              <span class="badge badge-pill badge-discount">Sale</span>
+            {% endif %}
+            <span class="badge badge-pill badge-stock">{{ product.stock }} in stock</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-7">
+        <div class="details-panel p-4 shadow-sm rounded-3 bg-white">
+          <div class="d-flex justify-content-between align-items-start">
+            <div>
+              <div class="price-wrap">
+                <div class="price">${{ product.get_price|floatformat:2 }}</div>
+                {% if product.discount_price %}
+                  <div class="price-old">${{ product.price|floatformat:2 }}</div>
+                {% endif %}
+              </div>
+
+              <div class="rating mt-2">
+                <!-- sample stars - replace with real rating if available -->
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-fill"></i>
+                <i class="bi bi-star-half"></i>
+                <i class="bi bi-star"></i>
+                <span class="muted ms-2">(24 reviews)</span>
+              </div>
+            </div>
+
+            <div class="action-qty text-end">
+              
+              <div class="d-flex align-items-center gap-2 mt-1">
+                
+        <a href="{% url 'product_update' product.slug %}" class="btn btn-outline-primary "><i class="bi bi-pencil-square"></i> Edit</a>
+        <button class="btn btn-outline-danger " data-bs-toggle="modal" data-bs-target="#deleteProductModal" data-product-slug="{{ product.slug }}"><i class="bi bi-trash"></i> Delete</button>
+      
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <h5 class="mb-2">Product Details</h5>
+          <p class="product-desc">{{ product.description|linebreaksbr|default:'No description available.' }}</p>
+
+          <dl class="row mt-3">
+            <dt class="col-4 muted">Category</dt>
+            <dd class="col-8">{{ product.category|default:'No Category' }}</dd>
+
+            <dt class="col-4 muted">SKU</dt>
+            <dd class="col-8">{{ product.sku|default:'N/A' }}</dd>
+
+            <dt class="col-4 muted">Stock</dt>
+            <dd class="col-8">{{ product.stock }} units</dd>
+          </dl>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-4">
+      <div class="card rounded-3 shadow-sm p-3 bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+          <h6 class="mb-0">Administrative</h6>
+          <small class="muted">Last updated: {{ product.updated_at|date:'M d, Y' }}</small>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteProductModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content rounded-3">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-trash-fill me-2"></i>Delete Product</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        Are you sure you want to permanently delete <strong>{{ product.name }}</strong>? This cannot be undone.
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form id="deleteProductForm" method="POST" action="">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock content %}
+
+{% block extra_css %}
+<style>
+:root{
+  --bg:#f5f7fa;
+  --panel:#ffffff;
+  --accent:#0b3d91; /* deep blue */
+  --accent-2:#c79a2b; /* warm gold */
+  --muted:#6b7280;
+  --success:#16a34a;
+}
+
+.product-page{ background:var(--bg); padding-bottom:60px; min-height:75vh; }
+.product-hero{ background: linear-gradient(90deg, rgba(11,61,145,0.95) 0%, rgba(199,154,43,0.9) 100%); padding:28px 0; box-shadow: 0 6px 22px rgba(11,61,145,0.12); }
+.hero-inner{ color:#fff; }
+.back-link{ color:rgba(255,255,255,0.9); display:inline-flex; gap:8px; align-items:center; text-decoration:none; font-weight:600; }
+.back-link i{ font-size:1.25rem; }
+.product-title{ margin:0; font-size:1.6rem; font-weight:700; letter-spacing:0.2px; }
+.muted{ color:var(--panel); opacity:0.9; }
+
+.image-panel{ min-height:320px; display:flex; flex-direction:column; justify-content:flex-start; }
+.product-image{ max-height:420px; object-fit:cover; width:100%; border-radius:6px; }
+.no-image{ height:360px; background:linear-gradient(180deg,#f8fafc,#eef2f7); color:var(--muted); font-weight:600; }
+
+.badge{ padding:6px 10px; border-radius:999px; font-weight:600; }
+.badge-discount{ background:linear-gradient(90deg,#ffe8d6,#ffd8a8); color:#7a3900; }
+.badge-stock{ background:linear-gradient(90deg,#e9f8ee,#d1f0dc); color:var(--success); }
+
+.details-panel .price-wrap{ display:flex; align-items:baseline; gap:12px; }
+.price{ font-size:1.8rem; font-weight:800; color:var(--accent); }
+.price-old{ font-size:1rem; color:var(--muted); text-decoration:line-through; }
+.rating i{ color:#ffb020; margin-right:2px; }
+
+.btn-edit{ color:#fff; border-color:rgba(255,255,255,0.12); }
+.btn-delete{ background:transparent; color:#fff; border:1px solid rgba(255,255,255,0.18); }
+.btn-add{ background:var(--accent); border:none; color:#fff; }
+.qty-input{ border-radius:8px; }
+
+.details-panel{ min-height:320px; }
+.product-desc{ color:#374151; }
+.muted{ color:var(--muted); }
+
+@media (max-width:767px){
+  .hero-inner{ flex-direction:column; gap:12px; align-items:flex-start; }
+  .action-qty{ width:100%; }
+}
+</style>
+{% endblock extra_css %}
+
+{% block extra_js %}
+<script>
+  // setup dynamic delete form action
+  const deleteProductModal = document.getElementById('deleteProductModal');
+  if(deleteProductModal){
+    deleteProductModal.addEventListener('show.bs.modal', (event)=>{
+      const slug = event.relatedTarget.getAttribute('data-product-slug');
+      document.getElementById('deleteProductForm').action = `/product/${slug}/delete/`;
+    });
+  }
+
+  // small UI touches
+  document.querySelectorAll('.btn-add').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      btn.innerHTML = 'Added ✓';
+      setTimeout(()=> btn.innerHTML = '<i class="bi bi-cart-plus"></i> Add to Cart', 1200);
+    });
+  });
+</script>
+{% endblock extra_js %}

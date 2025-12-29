@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Members • Dashboard{% endblock %}
+
+{% block content %}
+
+<style>
+    :root {
+        --theme: #43a047;
+    }
+
+    /* Main Container */
+    .member-container {
+        width: 100%;
+        margin: auto;
+        padding: 20px;
+    }
+
+    /* Search + Filters */
+    .filter-box {
+        display: flex;
+        gap: 12px;
+        margin-bottom: 20px;
+        align-items: center;
+    }
+
+    .filter-box input,
+    .filter-box select {
+        padding: 10px 12px;
+        border: 1px solid #ccc;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 14px;
+        outline: none;
+        width: 200px;
+        transition: 0.2s;
+    }
+
+    .filter-box input:focus,
+    .filter-box select:focus {
+        border-color: var(--theme);
+        box-shadow: 0 0 4px rgba(67, 160, 71, 0.4);
+    }
+
+    /* Buttons */
+    .btn-main {
+        background: var(--theme);
+        border: none;
+        padding: 10px 16px;
+        color: white;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+    .btn-main:hover {
+        background: #2e7d32;
+    }
+
+    .btn-export {
+        background: #1976d2;
+        margin-left: auto;
+    }
+    .btn-export:hover {
+        background: #125aa0;
+    }
+
+    /* Table */
+    table {
+        width: 100%;
+        background: white;
+        border-collapse: collapse;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+
+    th {
+        padding: 14px;
+        background: var(--theme);
+        color: white;
+        font-weight: 500;
+        font-size: 14px;
+    }
+
+    td {
+        padding: 12px;
+        border-bottom: 1px solid #f2f2f2;
+        font-size: 14px;
+    }
+
+    tr:hover {
+        background: #f8fff8;
+    }
+
+    /* Profile Image */
+    .profile-img {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    /* Action Buttons */
+    .btn-update {
+        background: #fbc02d;
+        padding: 6px 12px;
+        border-radius: 4px;
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+    }
+    .btn-update:hover {
+        background: #e0a800;
+    }
+
+    .btn-add {
+        background: #044293;
+        padding: 6px 12px;
+        border-radius: 4px;
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+    }
+    .btn-add:hover {
+        background: #012453;
+    }
+
+    .btn-delete {
+        background: #e53935;
+        padding: 6px 12px;
+        border-radius: 4px;
+        color: white;
+        text-decoration: none;
+        font-size: 13px;
+    }
+    .btn-delete:hover {
+        background: #c62828;
+    }
+
+</style>
+
+<div class="member-container">
+<h1>Members</h1>
+    <!-- Search + Filters -->
+    <div class="filter-box">
+        <input type="text" id="searchBox" placeholder="Search name, phone, email">
+
+        <select id="categoryFilter">
+            <option value="">Category (All)</option>
+            {% for c in categories %}
+            <option value="{{ c.name }}">{{ c.name }}</option>
+            {% endfor %}
+        </select>
+
+        <select id="groupFilter">
+            <option value="">Group (All)</option>
+            {% for g in groups %}
+            <option value="{{ g.name }}">{{ g.name }}</option>
+            {% endfor %}
+        </select>
+        <div style="position: absolute; right: 10px;">
+<button class="btn-main btn-export" onclick="exportTable()">Export CSV</button>
+        <a  href="/create_member" style="text-decoration:none;">
+            <button class="btn-main">+ Add Member</button>
+        </a>
+</div>
+        
+    </div>
+
+    <!-- Members Table -->
+    <table id="memberTable">
+        <thead>
+      <tr><th>#</th><th>Name</th><th>Phone</th><th>Group</th><th>Products</th><th>Joined</th></tr>
+    </thead>
+    <tbody>
+      {% for m in members %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ m.full_name }}</td>
+        <td>{{ m.phone }}</td>
+        <td>{{ m.group.name}}</td>
+        <td>
+          {% for p in m.products.all %}
+            <span class="badge bg-secondary">{{ p.name }}</span>
+          {% empty %}
+            -
+          {% endfor %}
+        </td>
+        <td>{{ m.join_date|date:"d M Y" }}</td>
+      </tr>
+      {% empty %}
+      <tr><td colspan="6">No members yet.</td></tr>
+      {% endfor %}
+    </tbody>
+    </table>
+</div>
+
+<!-- Search + Filter Script -->
+<script>
+    const searchBox = document.getElementById("searchBox");
+    const categoryFilter = document.getElementById("categoryFilter");
+    const groupFilter = document.getElementById("groupFilter");
+    const rows = document.querySelectorAll("#memberTable tbody tr");
+
+    function filterTable() {
+        const searchVal = searchBox.value.toLowerCase();
+        const category = categoryFilter.value.toLowerCase();
+        const group = groupFilter.value.toLowerCase();
+
+        rows.forEach(row => {
+            let cols = row.getElementsByTagName("td");
+            let name = cols[2].innerText.toLowerCase();
+            let g = cols[3].innerText.toLowerCase();
+            let c = cols[4].innerText.toLowerCase();
+            let phone = cols[5].innerText.toLowerCase();
+            let email = cols[6].innerText.toLowerCase();
+
+            let matchSearch =
+                name.includes(searchVal) ||
+                phone.includes(searchVal) ||
+                email.includes(searchVal);
+
+            let matchCategory = category === "" || c === category;
+            let matchGroup = group === "" || g === group;
+
+            row.style.display = (matchSearch && matchCategory && matchGroup) ? "" : "none";
+        });
+    }
+
+    searchBox.addEventListener("keyup", filterTable);
+    categoryFilter.addEventListener("change", filterTable);
+    groupFilter.addEventListener("change", filterTable);
+
+    /* EXPORT CSV */
+    function exportTable() {
+        let csv = [];
+        let rows = document.querySelectorAll("table tr");
+
+        rows.forEach(row => {
+            let cols = row.querySelectorAll("th, td");
+            let rowData = [];
+
+            cols.forEach(col => {
+                rowData.push(col.innerText);
+            });
+
+            csv.push(rowData.join(","));
+        });
+
+        let blob = new Blob([csv.join("\n")], { type: "text/csv" });
+        let link = document.createElement("a");
+        link.href = window.URL.createObjectURL(blob);
+        link.download = "members_export.csv";
+        link.click();
+    }
+</script>
+
+{% endblock content %}

@@ -1,0 +1,348 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Product Service Page{% endblock %}
+
+{% block content %}
+<div class="service-page container py-4">
+  <div class="service-hero d-flex align-items-center justify-content-between gap-3 mb-4">
+    <div>
+      <h2 class="mb-0">Products</h2>
+      <p class="muted small mb-0">Manage catalogue — quick search, filter and create new items.</p>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+      <a href="{% url 'product_create' %}" class="btn btn-primary btn-lg shadow-sm"> <i class="bi bi-plus-circle me-2"></i> New Product</a>
+     <a href="{% url 'category_list' %}"> <button class="btn btn-outline-secondary btn-lg shadow-sm"> <i class="bi bi-tag me-2"></i> New Category</button></a>
+    </div>
+  </div>
+
+  <div class="filters-row row g-3 align-items-center mb-3">
+    <div class="col-md-6">
+      <div class="input-group search-box shadow-sm">
+        <span class="input-group-text bg-white border-end-0">🔍</span>
+        <input id="productSearch" type="search" class="form-control border-start-0" placeholder="Search products, SKU, category...">
+      </div>
+    </div>
+
+    <div class="col-md-2">
+      <select id="categoryFilter" class="form-select shadow-sm">
+        <option value="all">All categories</option>
+        {% for category in categories %}
+          <option value="{{ category.slug }}">{{ category.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="col-md-2">
+      <select id="statusFilter" class="form-select shadow-sm">
+        <option value="all">All status</option>
+        <option value="active">Active</option>
+        <option value="inactive">Inactive</option>
+      </select>
+    </div>
+
+    <div class="col-md-2 text-end d-none d-md-block">
+      <div class="btn-group">
+        <button id="gridBtn" class="btn btn-outline-primary active">Grid</button>
+        <button id="listBtn" class="btn btn-outline-primary">List</button>
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- GRID VIEW -->
+  <div id="productGridContainer" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    {% for product in products %}
+    <div class="col product-card-col" data-product-name="{{ product.name }}" data-category-slug="{{ product.category.slug|default:'none' }}" data-product-status="{% if product.is_active %}active{% else %}inactive{% endif %}">
+      <div class="card product-card h-100 shadow-sm rounded-3 overflow-hidden position-relative">
+        {% with discount_percentage=product.get_discount_percentage %}
+          {% if product.discount_price and discount_percentage > 0 %}
+            <div class="ribbon">-{{ discount_percentage }}%</div>
+          {% endif %}
+        {% endwith %}
+
+        <a href="{% url 'product_view' product.slug %}" class="text-decoration-none text-reset d-flex h-100">
+          <div class="row g-0 align-items-stretch w-100">
+            <div class="col-4 card-img-col d-flex align-items-center justify-content-center bg-white p-3">
+              {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" class="img-fluid product-thumb rounded-2">
+              {% else %}
+                <div class="no-thumb muted">No Image</div>
+              {% endif %}
+            </div>
+            <div class="col-8 ">
+              <div class="m-2">
+                <h5 class="card-title text-truncate">{{ product.name }}</h5>
+          <p class="mb-2">
+            <span class="badge-soft">{{ product.category|default:"No Category" }}</span>
+            <span class="badge-status {% if product.is_active %}active{% else %}inactive{% endif %}">{{ product.is_active|yesno:"Active,Inactive" }}</span>
+          </p>
+
+          <p class="description-text mb-3">{{ product.description|truncatewords:12 }}</p>
+
+          <div class="mt-auto d-flex justify-content-between align-items-center">
+            <div>
+              <span class="price">${{ product.get_price|floatformat:2 }}</span>
+              {% if product.discount_price %}
+                <small class="price-old">${{ product.price|floatformat:2 }}</small>
+              {% endif %}
+              <div class="small text-muted">Stock: {{ product.stock }}</div>
+            </div>
+
+            
+          </div>
+              </div>
+            </div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Per-product delete modal (grid) -->
+      <div class="modal fade" id="deleteProductModal-{{ product.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+          <div class="modal-content rounded-3">
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title">Delete Product</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              Are you sure you want to delete <strong>{{ product.name }}</strong>? This action cannot be undone.
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+              <form method="POST" action="{% url 'product_delete' product.slug %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger">Delete</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    {% empty %}
+    <div class="col-12">
+      <div class="alert alert-info">No products available. Create your first product.</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- LIST / TABLE VIEW -->
+  <div id="productTableContainer" class="d-none">
+    <div class="card shadow-sm rounded-3 overflow-hidden">
+      <div class="card-body p-0">
+        <table class="table table-hover table-striped mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th style="width:60px">#</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>SKU</th>
+              <th>Price</th>
+              <th>Stock</th>
+              <th>Status</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td class="d-flex align-items-center gap-3">
+                {% if product.image %}
+                <img src="{{ product.image.url }}" alt="{{ product.name }}" style="height:48px;width:48px;object-fit:cover;border-radius:6px">
+                {% else %}
+                <div style="height:48px;width:48px;border-radius:6px;background:#f1f3f5;display:inline-block"></div>
+                {% endif %}
+                <div>
+                  <div class="fw-semibold">{{ product.name }}</div>
+                  <div class="small text-muted">{{ product.description|truncatewords:8 }}</div>
+                </div>
+              </td>
+              <td>{{ product.category|default:'Uncategorized' }}</td>
+              <td>{{ product.sku|default:'—' }}</td>
+              <td>${{ product.get_price|floatformat:2 }}</td>
+              <td>{{ product.stock }}</td>
+              <td>
+                <span class="badge status-badge {% if product.is_active %}active{% else %}inactive{% endif %}">{% if product.is_active %}Active{% else %}Inactive{% endif %}</span>
+              </td>
+              <td class="text-end">
+                <a href="{% url 'product_view' product.slug %}" class="btn btn-sm btn-outline-primary me-1">View</a>
+                <a href="{% url 'product_update' product.slug %}" class="btn btn-sm btn-outline-secondary me-1">Edit</a>
+                <form method="POST" action="{% url 'product_delete' product.slug %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                </form>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+
+{% endblock content %}
+
+{% block extra_css %}
+<style>
+:root{ --bg:#f4f6f8; --card:#ffffff; --accent:#0b3d91; --accent-2:#c79a2b; --muted:#6c757d; --success:#198754; --danger:#dc3545; }
+
+body{ background:var(--bg); }
+.service-hero{ padding:18px 0; }
+.service-hero h2{ font-weight:700; margin-bottom:0; }
+.muted{ color:var(--muted); }
+
+/* Search box */
+.search-box .input-group-text{ border-right:0; background:var(--card); border-radius:8px 0 0 8px; }
+.search-box input{ border-left:0; border-radius:0 8px 8px 0; }
+
+/* Grid card — office & professional */
+.product-card{ border:1px solid rgba(11,61,145,0.06); border-radius:12px; transition:transform .22s ease, box-shadow .22s ease; background:linear-gradient(180deg, #ffffff, #fbfdff); }
+.product-card:hover{ transform:translateY(-6px); box-shadow:0 18px 40px rgba(11,61,145,0.06); }
+.card-img-col{ min-height:140px; }
+.product-thumb{ max-height:120px; width:auto; object-fit:cover; border-radius:6px; }
+.no-thumb{ color:var(--muted); font-weight:600; }
+
+/* TEXT VISIBILITY FIXES */
+.card-body{ min-height:160px; color:inherit; }
+
+.description-text{ height:44px; overflow:hidden; color:#212529; font-size:0.95rem; line-height:1.25rem; }
+.muted{ color:var(--muted); }
+
+.card-title { color: #0b5ed7; font-weight:600; font-size:1rem; margin-bottom:.3rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+/* Muted badges (soft tones) */
+.badge-soft {
+  display:inline-block; padding:.25rem .5rem; font-size:.72rem; border-radius:6px;
+  background: rgba(11,94,215,0.08); color:#0b5ed7; margin-right:.4rem;
+}
+.badge-status { padding:.25rem .5rem; font-size:.72rem; border-radius:6px; }
+
+/* Active / Inactive status subtle */
+.badge-status.active { background: rgba(40,167,69,0.08); color:#28a745; }
+.badge-status.inactive { background: rgba(220,53,69,0.06); color:#dc3545; }
+
+/* Price block */
+.price { font-size:1rem; font-weight:700; color:#198754; }
+.price-old { font-size:.86rem; color:#6c757d; text-decoration:line-through; margin-left:.5rem; }
+
+/* Description trimmed */
+.description-text { color:#495057; font-size:.9rem; line-height:1.2rem; height:2.4rem; overflow:hidden; }
+
+
+/* Buttons: outline minimal */
+.btn-outline-info, .btn-outline-primary, .btn-outline-danger {
+  border-radius:8px; padding:.35rem .45rem; font-size:.85rem;
+}
+.btn-group { gap:6px; }
+
+.price{ font-weight:800; color:var(--accent); font-size:1.05rem; }
+.price-old{ text-decoration:line-through; color:var(--muted); margin-left:6px; }
+
+.status-badge{ padding:.35rem .6rem; border-radius:999px; font-weight:700; font-size:.8rem; }
+.status-badge.active{ background: rgba(25,135,84,0.08); color:var(--success); }
+.status-badge.inactive{ background: rgba(220,53,69,0.06); color:var(--danger); }
+
+.action-icons .btn{ padding:.35rem .45rem; border-radius:8px; }
+
+/* ribbon */
+.ribbon{ position:absolute; top:12px; left:-36px; background:var(--accent-2); color:#fff; padding:6px 44px; transform:rotate(-45deg); box-shadow:0 6px 12px rgba(0,0,0,0.12); font-weight:800; }
+
+/* Table styles (professional) */
+.table thead th{ border-bottom:2px solid rgba(16,24,40,0.04); font-weight:700; }
+.table tbody tr:hover{ background:#f8fafc; }
+.table .btn{ padding:.25rem .5rem; }
+
+@media (max-width:767px){ .service-hero{ flex-direction:column; align-items:flex-start; gap:10px; } .col-md-2.text-end.d-none.d-md-block{ display:none!important; } .card-title{ white-space:normal; } }
+</style>
+{% endblock extra_css %}
+
+{% block extra_js %}
+<script>
+// Filters
+const searchInput = document.getElementById('productSearch');
+const categoryFilter = document.getElementById('categoryFilter');
+const statusFilter = document.getElementById('statusFilter');
+const productCards = document.querySelectorAll('.product-card-col');
+const gridContainer = document.getElementById('productGridContainer');
+const tableContainer = document.getElementById('productTableContainer');
+
+function filterProducts(){
+  const q = searchInput.value.toLowerCase();
+  const cat = categoryFilter.value;
+  const st = statusFilter.value;
+
+  // filter grid cards
+  productCards.forEach(c=>{
+    const name = c.getAttribute('data-product-name').toLowerCase();
+    const slug = c.getAttribute('data-category-slug');
+    const status = c.getAttribute('data-product-status');
+    const show = name.includes(q) && (cat==='all' || slug===cat) && (st==='all' || status===st);
+    c.style.display = show ? '' : 'none';
+  });
+
+  // filter table rows (if table exists)
+  if(tableContainer){
+    const rows = tableContainer.querySelectorAll('tbody tr');
+    rows.forEach(r=>{
+      const name = r.querySelector('td:nth-child(2)').innerText.toLowerCase();
+      const catText = r.querySelector('td:nth-child(3)').innerText.toLowerCase();
+      const statusText = r.querySelector('td:nth-child(7)').innerText.toLowerCase();
+      const show = name.includes(q) && (cat==='all' || catText===cat) && (st==='all' || statusText===st);
+      r.style.display = show ? '' : 'none';
+    });
+  }
+}
+searchInput.addEventListener('input', filterProducts);
+categoryFilter.addEventListener('change', filterProducts);
+statusFilter.addEventListener('change', filterProducts);
+
+// Grid/List toggle
+const gridBtn = document.getElementById('gridBtn');
+const listBtn = document.getElementById('listBtn');
+if(gridBtn && listBtn){
+  gridBtn.addEventListener('click', ()=>{
+    gridBtn.classList.add('active');
+    listBtn.classList.remove('active');
+    gridContainer.classList.remove('d-none');
+    tableContainer.classList.add('d-none');
+  });
+  listBtn.addEventListener('click', ()=>{
+    listBtn.classList.add('active');
+    gridBtn.classList.remove('active');
+    gridContainer.classList.add('d-none');
+    tableContainer.classList.remove('d-none');
+  });
+}
+
+// New Category AJAX submit (progress + feedback)
+const newCategoryForm = document.getElementById('newCategoryForm');
+const saveCategoryBtn = document.getElementById('saveCategoryBtn');
+if(newCategoryForm){
+  newCategoryForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    saveCategoryBtn.disabled = true;
+    saveCategoryBtn.innerHTML = 'Saving...';
+    fetch(this.action, { method:'POST', body:new FormData(this), headers:{'X-Requested-With':'XMLHttpRequest'} })
+      .then(r=>r.json())
+      .then(data=>{
+        if(data.success){
+          // insert new option to select
+          const opt = document.createElement('option'); opt.value = data.slug; opt.text = data.name; categoryFilter.appendChild(opt);
+          var modal = bootstrap.Modal.getInstance(document.getElementById('newCategoryModal'));
+          modal.hide();
+        } else {
+          alert('Error: '+JSON.stringify(data.errors));
+        }
+      }).catch(err=>{ console.error(err); alert('Unexpected error'); })
+      .finally(()=>{ saveCategoryBtn.disabled=false; saveCategoryBtn.innerHTML='Save Category'; });
+  });
+}
+</script>
+{% endblock extra_js %}

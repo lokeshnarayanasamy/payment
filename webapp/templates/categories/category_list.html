@@ -1,0 +1,554 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Botlyticx Category{% endblock %}
+
+{% block content %}
+
+  <style>
+    :root {
+      --primary: #4CAF50;
+      --muted: #6b7280;
+      --card-bg: #fff;
+      --bg: #f7faf7;
+      --radius: 12px;
+      --glass: rgba(255,255,255,0.85);
+      --shadow: 0 6px 20px rgba(0,0,0,0.06);
+      --accent: #e8f5e9;
+    }
+    body { background: var(--bg); font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; color: #1f2937;  }
+    .toolbar { display:flex; gap:12px; align-items:center; margin-bottom:18px; }
+    .search-input { flex:1; display:flex; align-items:center; gap:8px; background:var(--card-bg); border-radius:10px; padding:10px 12px; box-shadow: var(--shadow); border: 1px solid rgba(0,0,0,0.04); transition: transform .15s ease, box-shadow .15s ease; }
+    .search-input:focus-within { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+    .search-input input { border:0; outline:none; width:100%; font-size:15px; background:transparent; }
+    .select-wrap select { padding:10px 12px; border-radius:10px; border:1px solid rgba(0,0,0,0.06); background:var(--card-bg); }
+    .btn-primary-green { background:var(--primary); color:white; border:none; padding:10px 14px; border-radius:10px; box-shadow: 0 6px 18px rgba(76,175,80,0.12); transition: transform .12s ease, box-shadow .12s ease; }
+    .btn-primary-green:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(76,175,80,0.16); }
+    .layout { display:grid; grid-template-columns: 1fr 340px; gap:20px; align-items:start; }
+    .cards { display:flex; flex-wrap:wrap; gap:18px; }
+    .card-cat { width: 260px; background:var(--card-bg); border-radius: var(--radius); padding:16px; box-shadow: var(--shadow); transition: transform .12s ease, box-shadow .12s ease; border:1px solid rgba(0,0,0,0.03); cursor:pointer; }
+    .card-cat:hover { transform: translateY(-6px); box-shadow: 0 14px 40px rgba(0,0,0,0.08); }
+    .cat-top { display:flex; align-items:center; gap:12px; margin-bottom:10px; }
+    .cat-icon { width:48px; height:48px; border-radius:10px; background: linear-gradient(135deg, var(--accent), #fff); display:flex; align-items:center; justify-content:center; font-weight:700; color:var(--primary); border: 1px solid rgba(76,175,80,0.12); }
+    .cat-name { font-weight:700; font-size:16px; color:#0f172a; }
+    .cat-meta { font-size:13px; color:var(--muted); }
+    .divider { height:1px; background:#f1f5f9; margin:12px 0; border-radius:4px; }
+    .cat-bottom { display:flex; justify-content:space-between; align-items:center; color:var(--muted); font-size:13px; }
+    .badge-active { background: rgba(76,175,80,0.12); color: var(--primary); padding:6px 10px; border-radius:999px; font-weight:600; font-size:13px; }
+    .detail { background:var(--card-bg); border-radius:var(--radius); padding:18px; box-shadow: var(--shadow); min-height:220px; position:sticky; top:28px; }
+    .detail h3 { margin-top:6px; color:#0f172a; }
+    .detail p { color:var(--muted); font-size:14px; }
+    .modal-backdrop { position:fixed; inset:0; background:rgba(0,0,0,0.35); display:none; align-items:center; justify-content:center; z-index:1200; }
+    .modal-box { background:var(--card-bg); padding:18px; border-radius:12px; width:420px; box-shadow:0 20px 60px rgba(0,0,0,0.18); }
+    .modal-row { margin-bottom:12px; }
+    .input, textarea { width:100%; padding:10px 12px; border-radius:8px; border:1px solid rgba(0,0,0,0.06); }
+    .modal-actions { display:flex; justify-content:flex-end; gap:10px; margin-top:12px; }
+    @media (max-width:980px){ .layout { grid-template-columns: 1fr; } .detail { position:static; } }
+    .fade-in { animation: fadeIn .35s ease both; }
+    @keyframes fadeIn { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform:none;} }
+
+    /* detail enhanced */
+    .detail { background: #fff; border-radius:12px; padding:18px; box-shadow: 0 10px 30px rgba(6,20,12,0.06); transition: transform .28s cubic-bezier(.2,.9,.2,1), opacity .28s; }
+    .detail.fade { opacity:0; transform: translateY(8px); }
+    .detail-header { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; margin-bottom:12px; }
+    .detail-breadcrumb { font-size:12px; color:#6b7280; margin-bottom:2px; }
+    .detail-header h3 { margin:0; font-size:22px; color:#0f172a; letter-spacing: -0.2px; }
+    .detail-meta { margin-top:6px; font-size:13px; color:#6b7280; display:flex; align-items:center; gap:8px; }
+    .tiny-btn { background:transparent; border:1px solid #e6e6e6; padding:4px 8px; border-radius:6px; font-size:12px; cursor:pointer; }
+    .status-badge { padding:6px 10px; border-radius:999px; font-weight:700; font-size:13px; }
+    .status-badge.active { background: rgba(76,175,80,0.12); color:#4CAF50; }
+    .status-badge.inactive { background: rgba(245, 210, 180, 0.25); color:#b45309; }
+    .status-badge.neutral { background: #f3f4f6; color:#6b7280; }
+    .detail-body { display:flex; gap:18px; align-items:flex-start; }
+    .detail-left { flex:1; }
+    .detail-right { width:320px; display:flex; flex-direction:column; gap:12px; }
+    .section { margin-bottom:12px; }
+    .section-title { font-size:13px; color:#6b7280; margin:0 0 8px; }
+    .product-list { background:#fafafa; border-radius:8px; padding:10px; min-height:42px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.6); }
+    .product-list .prod-item { display:flex; align-items:center; gap:10px; padding:8px; border-radius:8px; transition: background .12s; }
+    .product-list .prod-item:hover { background: #fff; transform: translateX(4px); box-shadow: 0 6px 18px rgba(2,6,23,0.04); }
+    .prod-pill { padding:6px 8px; border-radius:8px; background: #fff; border:1px solid rgba(0,0,0,0.04); font-size:13px; }
+    .progress-row { margin-top:12px; display:flex; align-items:center; gap:12px; }
+    .progress-bar { background:#f1f5f9; border-radius:999px; height:10px; width:160px; overflow:hidden; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,#4CAF50,#63c36d); width:0%; transition: width .7s cubic-bezier(.2,.9,.2,1); border-radius:999px; }
+    .progress-text { font-size:12px; color:#6b7280; }
+    .card-mini { background:#fff; border-radius:10px; padding:12px; box-shadow: 0 8px 20px rgba(2,6,23,0.04); }
+    .mini-row { display:flex; justify-content:space-between; gap:6px; }
+    .mini-title { font-size:12px; color:#6b7280; }
+    .activity-log { list-style:none; padding:0; margin:0; max-height:140px; overflow:auto; }
+    .activity-log li { padding:8px 6px; border-bottom: 1px dashed #eee; font-size:13px; color:#374151; }
+    .quick-actions { display:flex; flex-direction:column; gap:8px; }
+    #editCatModal .modal-box { max-width:520px; }
+  </style>
+
+
+  <div class="toolbar">
+    <div class="search-input fade-in" style="max-width:720px;">
+      <input id="searchBox" type="search" placeholder="Search categories, slug or description..." value="{{ query|default_if_none:'' }}">
+    </div>
+
+    <div class="select-wrap fade-in">
+      <select id="statusSelect">
+        <option value="all" {% if status|default:'all' == 'all' %}selected{% endif %}>All Categories</option>
+        <option value="active" {% if status|default:'' == 'active' %}selected{% endif %}>Active</option>
+        <option value="inactive" {% if status|default:'' == 'inactive' %}selected{% endif %}>Inactive</option>
+      </select>
+    </div>
+
+    <button id="newCatBtn" class="btn-primary-green fade-in">+ New Category</button>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="cards" id="cardsWrapper">
+        {% for cat in categories %}
+        <div class="card-cat fade-in"
+             data-slug="{{ cat.slug }}"
+             data-status="{% if cat.is_active %}active{% else %}inactive{% endif %}"
+             data-parent-name="{% if cat.parent %}{{ cat.parent.name }}{% endif %}"
+             data-created="{{ cat.created_at|default:"" }}">
+          
+          <div class="cat-top">
+            <div class="cat-icon">{{ cat.name|slice:":1"|upper }}</div>
+            <div>
+              <div class="cat-name">{{ cat.name }}</div>
+              <div class="cat-meta">slug: <small>{{ cat.slug }}</small></div>
+            </div>
+          </div>
+           <button class="btn-edit small" data-slug="{{ cat.slug }}" style="border:0; background:transparent; color:var(--muted); cursor:pointer;">Edit</button>
+              <button class="btn-delete small" data-slug="{{ cat.slug }}" style="border:0; background:transparent; color:#e02424; cursor:pointer;">Delete</button>
+
+          <div class="divider"></div>
+
+          <div>
+            <div style="min-height:48px; color: #374151;">{{ cat.description|default:"-" }}</div>
+          </div>
+
+          <div class="cat-bottom" style="margin-top:12px;">
+            <div>
+              <span class="cat-meta">Products: </span> <strong>{{ cat.product_count|default:0 }}</strong>
+            </div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              {% if cat.is_active %}
+                <div class="badge-active">Active</div>
+              {% else %}
+                <div style="background:#fff6ee; color:#b45309; padding:6px 10px; border-radius:999px; font-weight:600;">Inactive</div>
+              {% endif %}
+              <button class="btn-toggle small" data-slug="{{ cat.slug }}" style="border:0; background:transparent; color:var(--muted); cursor:pointer;">Toggle</button>
+             
+            </div>
+          </div>
+        </div>
+        {% empty %}
+          <p>No categories found.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="detail" id="detailPanel" aria-live="polite">
+      <div class="detail-header">
+        <div>
+          <div class="detail-breadcrumb" id="detailBreadcrumb">Categories</div>
+          <h3 id="detailName">Select a category</h3>
+          <div class="detail-meta">
+            <span id="detailSlug">—</span>
+            <button id="copySlugBtn" class="tiny-btn" title="Copy slug">Copy</button>
+            <span class="dot">•</span>
+            <span id="detailStatusBadge" class="status-badge neutral">—</span>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <button id="downloadJsonBtn" class="tiny-btn">Download</button>
+        </div>
+      </div>
+
+      <div class="detail-body">
+        <div class="detail-left">
+          <div class="section">
+            <h5 class="section-title">Description</h5>
+            <p id="detailDesc">Click any category card to see details here. You can toggle active status using the Toggle button on card.</p>
+          </div>
+
+          <div class="section">
+            <h5 class="section-title">Products</h5>
+            <div id="productsList" class="product-list">
+              <em>No products info available</em>
+            </div>
+            <div class="progress-row">
+              <div class="progress-label">Usage</div>
+              <div class="progress-bar" aria-hidden="true"><div id="usageBar" class="progress-fill" style="width:0%"></div></div>
+              <div id="usageText" class="progress-text">0 products</div>
+            </div>
+          </div>
+
+          <div class="section">
+            <h5 class="section-title">Parent Category</h5>
+            <div id="detailParent"><em>None</em></div>
+          </div>
+        
+          <div class="section card-mini">
+            <div class="mini-row">
+              <div>
+                <div class="mini-title">Created</div>
+                <div id="detailCreated">—</div>
+              </div>
+              <div>
+                <div class="mini-title">Active</div>
+                <div id="detailActive">—</div>
+              </div>
+            </div>
+          </div>
+
+          
+
+          
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Edit Modal (for update) -->
+  <div id="editCatModal" class="modal-backdrop" aria-hidden="true" style="display:none">
+    <div class="modal-box">
+      <h5>Edit Category</h5>
+      <div class="modal-row">
+        <label class="form-label">Name</label>
+        <input id="modalName" class="input" type="text">
+      </div>
+      <div class="modal-row">
+        <label class="form-label">Slug</label>
+        <input id="modalSlug" class="input" type="text">
+      </div>
+      <div class="modal-row">
+        <label class="form-label">Description</label>
+        <textarea id="modalDesc" class="input" rows="4"></textarea>
+      </div>
+      <div class="modal-row">
+        <label><input id="modalActive" type="checkbox"> Active</label>
+      </div>
+      <div class="modal-actions">
+        <button data-close-edit class="btn btn-light">Cancel</button>
+        <button id="modalSave" class="btn btn-success" style="background:#4CAF50;border:none">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Create Modal -->
+  <div id="createCatModal" class="modal-backdrop" aria-hidden="true" style="display:none">
+    <div class="modal-box fade-in" role="dialog" aria-modal="true">
+      <h5>Create New Category</h5>
+      <div class="modal-row">
+        <label class="form-label">Name</label>
+        <input id="catName" class="input" type="text" placeholder="Category name">
+      </div>
+      <div class="modal-row">
+        <label class="form-label">Slug (optional)</label>
+        <input id="catSlug" class="input" type="text" placeholder="slug (auto-generated if left blank)">
+      </div>
+      <div class="modal-row">
+        <label class="form-label">Description</label>
+        <textarea id="catDesc" class="input" rows="3" placeholder="Short description"></textarea>
+      </div>
+      <div class="modal-row">
+        <label><input id="catActive" type="checkbox" checked> Active</label>
+      </div>
+      <div class="modal-actions">
+        <button data-close-create class="btn btn-light">Cancel</button>
+        <button id="modalCreate" class="btn btn-success" style="background:var(--primary); border:none;">Create</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastRoot" style="position:fixed; right:20px; bottom:20px; z-index:1300"></div>
+
+  <script>
+    const URLS = {
+      list: "{% url 'category_list' %}",
+      create: "{% url 'create_category' %}",
+      toggle_template: "{% url 'toggle_category_active' slug='__SLUG__' %}",
+      update_template: "{% url 'update_category' slug='__SLUG__' %}",
+      delete_template: "{% url 'delete_category' slug='__SLUG__' %}",
+    };
+
+    function getCSRF() {
+      const name = 'csrftoken';
+      const v = document.cookie.split('; ').find(r => r.trim().startsWith(name + '='));
+      return v ? v.split('=')[1] : '';
+    }
+
+    function showToast(msg, type='info') {
+      const root = document.getElementById('toastRoot');
+      const el = document.createElement('div');
+      el.style.background = (type==='success') ? '#e6f4ea' : (type==='error'? '#fdecea' : '#eef2ff');
+      el.style.color = '#0f172a';
+      el.style.padding = '10px 14px';
+      el.style.marginTop = '8px';
+      el.style.borderRadius = '10px';
+      el.style.boxShadow = '0 8px 20px rgba(0,0,0,0.06)';
+      el.innerText = msg;
+      root.appendChild(el);
+      setTimeout(()=> el.remove(), 3800);
+    }
+
+    const searchBox = document.getElementById('searchBox');
+    const statusSelect = document.getElementById('statusSelect');
+    const cardsWrapper = document.getElementById('cardsWrapper');
+    const createModal = document.getElementById('createCatModal');
+    const editModal = document.getElementById('editCatModal');
+
+    function applyFilters() {
+      const q = (searchBox.value || '').trim().toLowerCase();
+      const s = (statusSelect.value || 'all');
+      const cards = Array.from(cardsWrapper.querySelectorAll('.card-cat'));
+      cards.forEach(card => {
+        const name = (card.querySelector('.cat-name').innerText || '').toLowerCase();
+        const desc = (card.querySelector('div[style*="min-height"]').innerText || '').toLowerCase();
+        const slug = (card.dataset.slug || '').toLowerCase();
+        const status = card.dataset.status || 'active';
+        const matchesQ = !q || name.includes(q) || desc.includes(q) || slug.includes(q);
+        const matchesStatus = (s === 'all') || (s === status);
+        card.style.display = (matchesQ && matchesStatus) ? '' : 'none';
+      });
+    }
+
+    searchBox.addEventListener('input', applyFilters);
+    statusSelect.addEventListener('change', applyFilters);
+
+    // detail rendering
+    function renderFromCard(card) {
+      const name = card.querySelector('.cat-name').innerText.trim();
+      const slug = card.dataset.slug || '';
+      const desc = (card.querySelector('div[style*="min-height"]').innerText || '').trim();
+      const prodCountText = card.querySelector('strong') ? card.querySelector('strong').innerText.trim() : '0';
+      const prodCount = parseInt(prodCountText) || 0;
+      const isActive = (card.dataset.status || 'active') === 'active';
+
+      document.getElementById('detailName').textContent = name;
+      document.getElementById('detailSlug').textContent = slug;
+      document.getElementById('detailBreadcrumb').textContent = card.dataset.parentName || 'Categories';
+      document.getElementById('detailDesc').textContent = desc || '-';
+      document.getElementById('detailParent').textContent = card.dataset.parentName || 'None';
+      document.getElementById('detailCreated').textContent = card.dataset.created || '—';
+      document.getElementById('detailActive').textContent = isActive ? 'Yes' : 'No';
+      document.getElementById('usageBar').style.width = Math.min(100, Math.round((prodCount / 100) * 100)) + '%';
+      document.getElementById('usageText').textContent = `${prodCount} products`;
+
+      const statusBadge = document.getElementById('detailStatusBadge');
+      statusBadge.className = 'status-badge ' + (isActive ? 'active' : 'inactive');
+      statusBadge.textContent = isActive ? 'Active' : 'Inactive';
+    }
+
+    // click card -> detail
+    cardsWrapper.addEventListener('click', (e) => {
+      const card = e.target.closest('.card-cat');
+      if (!card) return;
+      // ignore button clicks—buttons have their own handlers
+      if (e.target.closest('.btn-toggle') || e.target.closest('.btn-edit') || e.target.closest('.btn-delete')) return;
+      renderFromCard(card);
+    });
+
+    // Toggle active (card button or detail quick action)
+    cardsWrapper.addEventListener('click', async (ev) => {
+      if (!ev.target.classList.contains('btn-toggle')) return;
+      ev.stopPropagation();
+      const slug = ev.target.dataset.slug;
+      const url = URLS.toggle_template.replace('__SLUG__', encodeURIComponent(slug));
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {'X-CSRFToken': getCSRF()},
+          credentials: 'same-origin'
+        });
+        const data = await resp.json();
+        if (!data.ok) { showToast('Toggle failed','error'); return; }
+        const card = cardsWrapper.querySelector(`.card-cat[data-slug="${slug}"]`);
+        if (card) {
+          card.dataset.status = data.is_active ? 'active' : 'inactive';
+          // update badge
+          const badgeParent = card.querySelector('.cat-bottom > div:nth-child(2)');
+          const badgeHtml = data.is_active
+            ? `<div class="badge-active">Active</div>`
+            : `<div style="background:#fff6ee; color:#b45309; padding:6px 10px; border-radius:999px; font-weight:600;">Inactive</div>`;
+          if (badgeParent && badgeParent.firstElementChild) badgeParent.firstElementChild.outerHTML = badgeHtml;
+        }
+        showToast('Toggled', 'success');
+        applyFilters();
+      } catch (err) { console.error(err); showToast('Network error','error'); }
+    });
+
+    // Delete handler
+    cardsWrapper.addEventListener('click', async (ev) => {
+      if (!ev.target.classList.contains('btn-delete')) return;
+      ev.stopPropagation();
+      const slug = ev.target.dataset.slug;
+      if (!confirm('Delete this category?')) return;
+      const url = URLS.delete_template.replace('__SLUG__', encodeURIComponent(slug));
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {'X-CSRFToken': getCSRF()},
+          credentials: 'same-origin'
+        });
+        const data = await resp.json();
+        if (!data.ok) { showToast('Delete failed','error'); return; }
+        const card = cardsWrapper.querySelector(`.card-cat[data-slug="${slug}"]`);
+        if (card) card.remove();
+        showToast('Category deleted', 'success');
+        applyFilters();
+      } catch (err) { console.error(err); showToast('Network error','error'); }
+    });
+
+    // Edit button opens modal, populate fields
+    let editingSlug = null;
+    cardsWrapper.addEventListener('click', (ev) => {
+      if (!ev.target.classList.contains('btn-edit')) return;
+      ev.stopPropagation();
+      const slug = ev.target.dataset.slug;
+      const card = cardsWrapper.querySelector(`.card-cat[data-slug="${slug}"]`);
+      if (!card) return;
+      editingSlug = slug;
+      document.getElementById('modalName').value = card.querySelector('.cat-name').innerText.trim();
+      document.getElementById('modalSlug').value = slug;
+      document.getElementById('modalDesc').value = card.querySelector('div[style*="min-height"]').innerText.trim();
+      document.getElementById('modalActive').checked = (card.dataset.status || 'active') === 'active';
+      editModal.style.display = 'flex';
+    });
+
+    // Save update (modalSave)
+    document.getElementById('modalSave').addEventListener('click', async () => {
+      if (!editingSlug) { showToast('No category selected', 'warning'); return; }
+      const name = document.getElementById('modalName').value.trim();
+      const newSlug = document.getElementById('modalSlug').value.trim();
+      const desc = document.getElementById('modalDesc').value.trim();
+      const active = document.getElementById('modalActive').checked;
+      if (!name) { showToast('Name required','warning'); return; }
+
+      const url = URLS.update_template.replace('__SLUG__', encodeURIComponent(editingSlug));
+      const fd = new FormData();
+      fd.append('name', name);
+      fd.append('slug', newSlug);
+      fd.append('description', desc);
+      fd.append('is_active', active ? '1' : '0');
+
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: {'X-CSRFToken': getCSRF()},
+          body: fd,
+          credentials: 'same-origin'
+        });
+        const data = await resp.json();
+        if (!data.ok) { showToast(data.error || 'Update failed','error'); return; }
+        // update card DOM
+        const card = cardsWrapper.querySelector(`.card-cat[data-slug="${editingSlug}"]`);
+        if (card) {
+          card.dataset.slug = data.category.slug;
+          card.querySelector('.cat-name').textContent = data.category.name;
+          card.querySelector('.cat-meta small').textContent = data.category.slug;
+          card.querySelector('div[style*="min-height"]').textContent = data.category.description || '-';
+          card.dataset.status = data.category.is_active ? 'active' : 'inactive';
+          const badgeParent = card.querySelector('.cat-bottom > div:nth-child(2)');
+          const badgeHtml = data.category.is_active
+            ? `<div class="badge-active">Active</div>`
+            : `<div style="background:#fff6ee; color:#b45309; padding:6px 10px; border-radius:999px; font-weight:600;">Inactive</div>`;
+          if (badgeParent && badgeParent.firstElementChild) badgeParent.firstElementChild.outerHTML = badgeHtml;
+        }
+        editingSlug = data.category.slug;
+        editModal.style.display = 'none';
+        showToast('Category updated', 'success');
+        applyFilters();
+      } catch (err) { console.error(err); showToast('Network error','error'); }
+    });
+
+    // Create modal open/cancel
+    document.getElementById('newCatBtn').addEventListener('click', () => { createModal.style.display = 'flex'; });
+    document.querySelectorAll('[data-close-create]').forEach(btn => btn.addEventListener('click', () => { createModal.style.display = 'none'; }));
+
+    // Create category via AJAX
+    document.getElementById('modalCreate').addEventListener('click', async () => {
+      const name = document.getElementById('catName').value.trim();
+      const slug = document.getElementById('catSlug').value.trim();
+      const desc = document.getElementById('catDesc').value.trim();
+      const is_active = document.getElementById('catActive').checked;
+      if (!name) { showToast('Name required','warning'); return; }
+
+      const fd = new FormData();
+      fd.append('name', name);
+      if (slug) fd.append('slug', slug);
+      if (desc) fd.append('description', desc);
+      fd.append('is_active', is_active ? '1' : '0');
+
+      try {
+        const resp = await fetch(URLS.create, {
+          method: 'POST',
+          headers: {'X-CSRFToken': getCSRF()},
+          body: fd,
+          credentials: 'same-origin'
+        });
+        const data = await resp.json();
+        if (!resp.ok || !data.ok) { showToast(data.error || 'Create failed','error'); return; }
+
+        const cat = data.category;
+        const el = document.createElement('div');
+        el.className = 'card-cat fade-in';
+        el.dataset.slug = cat.slug;
+        el.dataset.status = cat.is_active ? 'active' : 'inactive';
+        el.innerHTML = `
+          <div class="cat-top">
+            <div class="cat-icon">${cat.name.charAt(0).toUpperCase()}</div>
+            <div>
+              <div class="cat-name">${cat.name}</div>
+              <div class="cat-meta">slug: <small>${cat.slug}</small></div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div><div style="min-height:48px; color:#374151;">${cat.description || '-'}</div></div>
+          <div class="cat-bottom" style="margin-top:12px;">
+            <div><span class="cat-meta">Products: </span> <strong>${cat.product_count||0}</strong></div>
+            <div style="display:flex; gap:8px; align-items:center;">
+              ${cat.is_active ? '<div class="badge-active">Active</div>' : '<div style="background:#fff6ee; color:#b45309; padding:6px 10px; border-radius:999px; font-weight:600;">Inactive</div>'}
+              <button class="btn-toggle small" data-slug="${cat.slug}" style="border:0; background:transparent; color:var(--muted); cursor:pointer;">Toggle</button>
+              <button class="btn-edit small" data-slug="${cat.slug}" style="border:0; background:transparent; color:var(--muted); cursor:pointer;">Edit</button>
+              <button class="btn-delete small" data-slug="${cat.slug}" style="border:0; background:transparent; color:#e02424; cursor:pointer;">Delete</button>
+            </div>
+          </div>
+        `;
+        cardsWrapper.prepend(el);
+
+        createModal.style.display = 'none';
+        document.getElementById('catName').value = '';
+        document.getElementById('catSlug').value = '';
+        document.getElementById('catDesc').value = '';
+        document.getElementById('catActive').checked = true;
+        showToast('Category created','success');
+        applyFilters();
+      } catch (err) { console.error(err); showToast('Network error while creating','error'); }
+    });
+
+    // copy, download simple handlers (same as before)
+    document.getElementById('copySlugBtn').addEventListener('click', () => {
+      const slug = document.getElementById('detailSlug').textContent || '';
+      if (!slug) { showToast('No slug to copy', 'warning'); return; }
+      navigator.clipboard?.writeText(slug).then(() => showToast('Slug copied', 'success')).catch(()=> showToast('Copy failed','error'));
+    });
+
+    document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+      const payload = {
+        name: document.getElementById('detailName').textContent,
+        slug: document.getElementById('detailSlug').textContent,
+        description: document.getElementById('detailDesc').textContent,
+        products: document.getElementById('usageText').textContent
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `${payload.slug || 'category'}.json`; document.body.appendChild(a); a.click();
+      a.remove(); URL.revokeObjectURL(url);
+    });
+
+    // initial UI tweak
+    setTimeout(()=> document.getElementById('detailPanel').classList.remove('fade'), 120);
+    applyFilters();
+  </script>
+
+{% endblock %}

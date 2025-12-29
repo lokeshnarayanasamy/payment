@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+{% load static %}
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BOTLYTIX LOGIN </title>
+  <link rel="icon" href="{% static 'images/Bot_icon-removebg-preview.png' %}">
+
+  <!-- Boxicons CDN -->
+  <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet" />
+
+  <!-- Custom CSS -->
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
+
+:root{
+    --white: #ffffff;
+    --black: #4CAF50; 
+    --lightBulue: #17a;
+}
+
+*{
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Poppins', sans-serif;
+}
+
+.body{
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+}
+
+.wrapper{
+    position: relative;
+    width: 750px;
+    height: 450px;
+    background: var(--white);
+    
+    border-radius: 10px;
+    box-shadow: rgba(50, 50, 93, 0.25) 0px 50px 100px -20px, rgba(0, 0, 0, 0.3) 0px 30px 60px -30px, rgba(10, 37, 64, 0.35) 0px -2px 6px 0px inset;
+    overflow: hidden;
+}
+
+
+.wrapper .form-box{
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 100%;
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+}
+
+.wrapper .form-box.login{
+    left: 0;
+    padding: 0 60px 0 40px;
+}
+
+.form-box h2{
+    margin-bottom: 10px;
+    position: relative;
+    font-size: 32px;
+    color: var(--black);
+    text-align: center;
+}
+
+.form-box h2::after{
+    content: "";
+    position: absolute;
+    bottom: -10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 4px;
+    background: var(--black);
+}
+
+.form-box .input-box{
+    position: relative;
+    width: 100%;
+    height: 30px;
+    margin: 25px 0;
+}
+
+.input-box input{
+    width: 100%;
+    height: 100%;
+    background: transparent;
+    color: var(--black);
+    font-size: 16px;
+    font-weight: 500;
+    border: none;
+    outline: none;
+    border-bottom: 2px solid var(--black);
+    transition: .5s;
+    padding-right: 23px;
+}
+
+.input-box input:focus,
+.input-box input:valid{
+    border-bottom-color: var(--lightBulue);
+}
+
+.input-box label{
+    position: absolute;
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    font-size: 16px;
+    color: var(--black);
+    pointer-events: none;
+    transition: 0.5s;
+}
+
+
+.input-box input:focus~label,
+.input-box input:valid~label{
+    top: -7px;
+    color: var(--lightBulue);
+}
+
+
+.input-box i{
+    position: absolute;
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    font-size: 18px;
+    transition: 0.5s;
+}
+
+.input-box input:focus~i,
+.input-box input:valid~i{
+    color: var(--lightBulue);
+}
+
+form button{
+    width: 100%;
+    height: 45px;
+    background-color: var(--black);
+    color: var(--white);
+    border: none;
+    outline: none;
+    border-radius: 40px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: 600;
+    transition: .3s;
+}
+
+form button:hover{
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.8);
+}
+
+form .linkTxt{
+    font-size: 14px;
+    color: var(--black);
+    text-align: center;
+    margin: 20px 0 10px;
+}
+
+.linkTxt p a{
+    color: blue;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.wrapper .form-box.login .animation{
+    transform: translateX(0);
+    transition: 0.7s ease;
+    opacity: 1;
+    filter: blur(0);
+    transition-delay: calc(.1s * var(--j));
+}
+
+
+.wrapper.active .form-box.login .animation{
+    transform: translateX(-120%);
+    opacity: 0;
+    filter: blur(10px);
+    transition-delay: calc(.1s * var(--i));
+}
+
+
+
+
+
+
+.wrapper .info-text{
+    position: absolute;
+    top: -50px;
+    
+    width: 50%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.wrapper .info-text.login{
+    right:100px;
+    text-align: right;
+    padding: 0 40px 60px 150px;
+
+}
+
+.wrapper .info-text h2{
+    font-size: 36px;
+    color: var(--white);
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.wrapper .info-text p{
+    font-size: 16px;
+    color: var(--white);
+}
+
+
+.wrapper .info-text.login .animation{
+    transform: translateX(0);
+    opacity: 1;
+    filter: blur(0);
+    transition: 0.7s ease;
+    transition-delay: calc(.1s * var(--j));
+}
+.wrapper.active .info-text.login .animation{
+    transform: translateX(120px);
+    opacity: 0;
+    filter: blur(10px);
+    transition: 0.7s ease;
+    transition-delay: calc(.1s * var(--i));
+}
+
+
+
+
+
+.wrapper .rotate-bg{
+    position: absolute;
+    top: -4px;
+    right: 0;
+    width: 850px;
+    height: 600px;
+    background: #4CAF50;
+    transform: rotate(10deg) skewY(40deg);
+    transform-origin: bottom right;
+    transition: 1.5s ease;
+    transition-delay: 1.6s;
+}
+
+.wrapper.active .rotate-bg{
+    transform: rotate(0) skewY(0);
+    transition-delay: 0.5s;
+}
+
+
+
+
+
+
+
+/* ===========================
+   OTP BOXES
+=========================== */
+.otp-container{
+    display:flex;
+    justify-content:space-between;
+    margin:20px 0;
+}
+
+.otp-input{
+    width:50px;
+    height:55px;
+    font-size:24px;
+    border:2px solid var(--black);
+    border-radius:8px;
+    text-align:center;
+    outline:none;
+    transition:.2s;
+}
+
+.otp-input:focus{
+    border-color:var(--blue);
+}
+
+
+/* ===========================
+   RESEND SECTION
+=========================== */
+.resend{
+    margin-top:10px;
+    text-align:center;
+    font-size:14px;
+    color:#333;
+}
+
+.resend span{
+    color:blue;
+    text-decoration:underline;
+    cursor:pointer;
+}
+
+
+
+.wrapper .form-box.register{
+    padding: 0 40px 0 60px;
+    right: 0;
+}
+
+.wrapper.active .form-box.register{
+    pointer-events: auto;
+}
+
+
+.wrapper .form-box.register .animation{
+    transform: translateX(120%);
+    opacity: 0;
+    filter: blur(10px);
+    transition: .7s ease;
+    transition-delay: calc(.1s * var(--j));
+}
+
+.wrapper.active .form-box.register .animation{
+    transform: translateX(0);
+    opacity: 1;
+    filter: blur(0);
+    transition-delay: calc(.1s * var(--i));
+}
+
+
+
+.wrapper .info-text.register{
+    left: 0;
+    text-align: left;
+    padding: 0 150px 60px 40px;
+    pointer-events: none;
+}
+
+.wrapper.active .info-text.register{
+    pointer-events: auto;
+}
+
+
+.wrapper .info-text.register .animation{
+    transform: translateX(-120%);
+    opacity: 0;
+    filter: blur(10px);
+    transition: .7s ease;
+    transition-delay: calc(.1s * var(--j));
+}
+
+.wrapper.active .info-text.register .animation{
+    transform: translateX(0);
+    opacity: 1;
+    filter: blur(0);
+    transition-delay: calc(.1s * var(--i));
+}
+
+
+
+
+.wrapper .rotate-bg2{
+    position: absolute;
+    top: 100%;
+    left: 250px;
+    width: 850px;
+    height: 700px;
+    background: var(--white);
+    transform: rotate(0) skewY(0);
+    transform-origin: bottom left;
+    transition: 1.5s ease;
+    transition-delay: 0.5s;
+}
+
+.wrapper.active .rotate-bg2{
+    transform: rotate(-11deg) skewY(-40deg);
+    transition-delay: 1.2s;
+}
+.custom-toast {
+  position: fixed;
+  bottom: -100px; /* off-screen */
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff;
+  color: #333;
+  padding: 14px 20px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  min-width: 320px;
+  max-width: 90%;
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  z-index: 9999;
+  box-shadow: 0px 4px 16px rgba(0, 0, 0, 0.25);
+  animation: slideInCenterToLeft 0.6s ease forwards;
+}
+
+.toast-icon {
+  font-size: 18px;
+  margin-right: 12px;
+}
+
+.toast-text {
+  flex-grow: 1;
+}
+
+.toast-close {
+  margin-left: 14px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  color: #999;
+}
+
+.toast-close:hover {
+  color: #000;
+}
+
+/* Type border colors */
+.custom-toast.success { border-left: 6px solid #28a745; }
+.custom-toast.error   { border-left: 6px solid #dc3545; }
+.custom-toast.warning { border-left: 6px solid #ffc107; }
+.custom-toast.info    { border-left: 6px solid #17a2b8; }
+
+/* Entry Animation: from center-bottom to left */
+@keyframes slideInCenterToLeft {
+  0% {
+    bottom: -100px;
+    left: 50%;
+    opacity: 0;
+    transform: translateX(-50%) scale(0.9);
+  }
+  10%{
+    bottom: 20px;
+    opacity: 1;
+  }
+  100% {
+    bottom: 20px;
+    left: 20px;
+    opacity: 1;
+    transform: translateX(0%) scale(1);
+  }
+}
+
+/* Exit Animation: left to right and down */
+@keyframes slideOutLeftToBottom {
+  0% {
+    bottom: 20px;
+    left: 20px;
+    opacity: 1;
+    transform: translateX(0%);
+  }
+  100% {
+    bottom: 0px;
+    left: 100%;
+    opacity: 0;
+    transform: translateX(100%);
+  }
+}
+
+.wrapper .info-text.login h4,
+.wrapper .info-text.register h4 {
+    display: inline;
+   margin-top: 30px;
+    font-size: 36px; /* adjust as needed */
+    color: var(--white);
+    
+}
+
+
+.wrapper .info-text.login,
+.wrapper .info-text.register {
+    white-space: nowrap; /* prevent wrapping */
+}
+  </style>
+
+</head>
+
+<body>
+
+<!-- Toast Messages from Django -->
+{% for message in messages %}
+<div id="custom-toast-{{ forloop.counter }}" class="custom-toast {{ message.tags }}">
+  <span class="toast-icon">
+    {% if message.tags == 'success' %}✔️
+    {% elif message.tags == 'error' %}❌
+    {% elif message.tags == 'warning' %}⚠️
+    {% else %}ℹ️
+    {% endif %}
+  </span>
+  <span class="toast-text">{{ message }}</span>
+  <span class="toast-close" onclick="closeToast('custom-toast-{{ forloop.counter }}')">✖</span>
+</div>
+{% endfor %}
+
+<div class="body">
+<div class="wrapper">
+  <span class="rotate-bg"></span>
+  <span class="rotate-bg2"></span>
+
+  <!-- LOGIN FORM -->
+  <div class="form-box login">
+    <h2 class="title animation" style="--i:0; --j:21">Login</h2>
+
+    <form id="loginForm" method="POST">
+      {% csrf_token %}
+
+      <div class="input-box animation" style="--i:1; --j:22">
+        <input type="number" id="phoneInput" name="phone" required />
+        <label>Phone Number</label>
+        <i class='bx bxs-phone'></i>
+      </div>
+
+      <button type="button" id="sendOtpBtn" class="btn animation" style="--i:5; --j:25">
+        SEND OTP
+      </button>
+
+    </form>
+  </div>
+
+  <div class="info-text login">
+    <div class="log" style="display: flex;">
+    <img class="animation" width="150" height="150" src="{% static 'images/botlyticx.png' %}" alt="">
+    <h3 style="color: #fff; margin-top: 55px; " class="animation" style="--i:0; --j:20">Welcome Back!</h3>
+    </div>
+    <h3 class="animation" style="--i:1; --j:21; color: #fff; margin-left: 100px;">Botlytix Login </h3>
+  </div>
+
+  
+
+  <!-- REGISTER (OTP VERIFY) FORM -->
+  <div class="form-box register">
+    <h2 class="title animation" style="--i:17; --j:0">Verify OTP</h2>
+
+    <div class="linkTxt animation" style="--i:23; --j:6">
+      <p style="display: flex; font-size: 12px;">Enter the code sent to   <a href="#" style="margin-left: 5px; color: #28a745;" class="login-link"><span id="otpPhone"></span><i class='bx  bx-pencil'></i>  </a></p>
+    </div>
+
+
+    
+
+    <form  method="POST">
+      {% csrf_token %}
+
+      <!-- 4-DIGIT OTP INPUTS -->
+      <div class="otp-container animation" style="--i:18; --j:1" id="otpInputsContainer">
+      <input  maxlength="1" class="otp-input" id="otp1">
+      <input maxlength="1" class="otp-input" id="otp2">
+      <input maxlength="1" class="otp-input" id="otp3">
+      <input maxlength="1" class="otp-input" id="otp4">
+    </div>
+
+      <button type="button" id="verifyOtpBtn" class="btn animation" style="--i:22; --j:5">
+        VERIFY OTP
+      </button>
+      <br>
+      <button type="button" id="resendBtn" class="btn animation" style="--i:23; --j:6; margin-top: 20px;">
+        RESEND OTP
+      </button>
+
+      <div id="timer" style="margin-top:10px; font-size:14px;"></div>
+
+    </form>
+  </div>
+
+  <div class="info-text register">
+    
+    <div class="log" style="display: flex;">
+    <img class="animation" width="150" height="150" src="{% static 'images/botlyticx.png' %}" alt="">
+    <h3 style="color: #fff; margin-top: 55px; " class="animation" style="--i:17; --j:0">Verify Phone</h3>
+    </div>
+    <p class="animation" style="--i:18; --j:1; color: #fff; margin-left: 0px;">Enter the OTP sent to your number </p>
+  </div>
+
+</div>
+</div>
+
+<script>
+/* -------------------------
+ ELEMENTS
+-------------------------- */
+const wrapper = document.querySelector(".wrapper");
+
+const phoneInput = document.getElementById("phoneInput");
+const otpPhone = document.getElementById("otpPhone");
+
+const sendOtpBtn = document.getElementById("sendOtpBtn");
+const verifyOtpBtn = document.getElementById("verifyOtpBtn");
+const resendBtn = document.getElementById("resendBtn");
+const timerDiv = document.getElementById("timer");
+
+const otpInputs = Array.from(document.querySelectorAll(".otp-input"));
+
+/* -------------------------
+ CSRF TOKEN
+-------------------------- */
+const CSRF = document.querySelector('[name=csrfmiddlewaretoken]')?.value;
+
+/* -------------------------
+ TOAST FUNCTIONS
+-------------------------- */
+function closeToast(id){
+    const toast = document.getElementById(id);
+    if(!toast) return;
+    toast.style.animation = "slideOutLeftToBottom 0.6s ease forwards";
+    setTimeout(()=>toast.remove(), 600);
+}
+
+function showToast(message,type="info"){
+    const id="toast-"+Date.now();
+    const toast=document.createElement("div");
+    toast.id=id;
+    toast.className=`custom-toast ${type}`;
+    toast.innerHTML=`<span class="toast-icon">${type==="success"?"✔️":type==="error"?"❌":type==="warning"?"⚠️":"ℹ️"}</span>
+    <span class="toast-text">${message}</span>
+    <span class="toast-close" onclick="closeToast('${id}')">✖</span>`;
+    document.body.appendChild(toast);
+    setTimeout(()=>closeToast(id),5000);
+}
+
+/* -------------------------
+ AJAX POST
+-------------------------- */
+async function postForm(url,data){
+    const body=new URLSearchParams(data);
+    try{
+        const res = await fetch(url,{
+            method:"POST",
+            headers:{
+                "X-CSRFToken": CSRF,
+                "Accept":"application/json",
+            },
+            body
+        });
+        return await res.json();
+    }catch(e){
+        return {ok:false,error:"Network error"};
+    }
+}
+
+/* -------------------------
+ SHOW OTP SCREEN
+-------------------------- */
+function showOtpScreen(phone){
+    otpPhone.textContent = phone;
+    wrapper.classList.add("active");
+    
+}
+
+/* -------------------------
+ 4-DIGIT OTP HANDLING
+-------------------------- */
+otpInputs.forEach((input,index)=>{
+    input.addEventListener("input", e=>{
+        if(e.inputType==="insertText" && input.value.match(/\d/)){
+            if(index<otpInputs.length-1) otpInputs[index+1].focus();
+            input.value=input.value.replace(/[^0-9]/g,"");
+        }else if(e.inputType==="deleteContentBackward" && !input.value && index>0){
+            otpInputs[index-1].focus();
+        }
+    });
+    input.addEventListener("paste", e=>{
+        e.preventDefault();
+        const paste = (e.clipboardData||window.clipboardData).getData('text');
+        if(!/^\d{4}$/.test(paste)) return;
+        otpInputs.forEach((i,j)=>i.value=paste[j]);
+        otpInputs[3].focus();
+    });
+});
+
+function getOTP(){
+    return otpInputs.map(i=>i.value).join("");
+}
+
+function clearOTP(){
+    otpInputs.forEach(i=>i.value="");
+    otpInputs[0].focus();
+}
+
+
+
+/* -------------------------
+ 30-SEC RESEND TIMER
+-------------------------- */
+let countdown=30;
+let timerInterval=null;
+
+function startResendTimer(){
+    resendBtn.style.pointerEvents="none";
+    resendBtn.style.color="gray";
+    timerDiv.innerHTML=`Resend available in <b>${countdown}</b>s`;
+
+    timerInterval=setInterval(()=>{
+        countdown--;
+        timerDiv.innerHTML=`Resend available in <b>${countdown}</b>s`;
+        if(countdown<=0){
+            clearInterval(timerInterval);
+            timerDiv.innerHTML="";
+            resendBtn.style.pointerEvents="auto";
+            resendBtn.style.color="blue";
+            countdown=30;
+        }
+    },1000);
+}
+
+/* -------------------------
+ SEND OTP
+-------------------------- */
+sendOtpBtn.addEventListener("click", async()=>{
+    const phone=phoneInput.value.trim();
+    if(!phone){ showToast("Enter phone number","error"); phoneInput.focus(); return;}
+    sendOtpBtn.disabled=true;
+    sendOtpBtn.textContent="Sending...";
+    const res=await postForm("/send-otp/",{phone});
+    sendOtpBtn.disabled=false;
+    sendOtpBtn.textContent="SEND OTP";
+    if(res.ok){
+        showOtpScreen(phone);
+        showToast("OTP Sent","success");
+        startResendTimer();
+    }else showToast(res.error||"OTP sending failed","error");
+});
+
+/* -------------------------
+ VERIFY OTP
+-------------------------- */
+verifyOtpBtn.addEventListener("click", async()=>{
+    const otp=getOTP();
+    if(otp.length!==4){ showToast("Enter 4-digit OTP","error"); shakeInputs(); return;}
+    verifyOtpBtn.disabled=true;
+    verifyOtpBtn.textContent="Verifying...";
+    const res=await postForm("/verify-otp/",{otp});
+    verifyOtpBtn.disabled=false;
+    verifyOtpBtn.textContent="VERIFY OTP";
+    if(res.ok){
+        showToast("OTP Verified! Redirecting...","success");
+        setTimeout(()=>window.location.href = res.redirect,800);
+    }else{
+        showToast(res.error||"Invalid OTP","error");
+        shakeInputs();
+        clearOTP();
+    }
+});
+
+/* -------------------------
+ RESEND OTP
+-------------------------- */
+resendBtn.addEventListener("click", async()=>{
+    const phone=otpPhone.textContent;
+    resendBtn.disabled=true;
+    resendBtn.textContent="Resending...";
+    const res=await postForm("/send-otp/",{phone});
+    resendBtn.disabled=false;
+    resendBtn.textContent="RESEND OTP";
+    if(res.ok){ showToast("OTP resent successfully","info"); startResendTimer();}
+    else showToast("Unable to resend OTP","error");
+});
+
+/* -------------------------
+ ANDROID SMS AUTO-READ
+-------------------------- */
+if("OTPCredential" in window){
+    window.addEventListener("DOMContentLoaded", async()=>{
+        try{
+            const ac=new AbortController();
+            setTimeout(()=>ac.abort(),10000);
+            const cred=await navigator.credentials.get({otp:{transport:["sms"]},signal:ac.signal});
+            if(cred && cred.code){
+                const code=cred.code.trim();
+                if(/^\d{4}$/.test(code)){
+                    otpInputs.forEach((b,i)=>b.value=code[i]);
+                    otpInputs[3].focus();
+                }
+            }
+        }catch(e){ console.log("SMS Auto read error:",e);}
+    });
+}
+</script>
+
+</body>
+</html>

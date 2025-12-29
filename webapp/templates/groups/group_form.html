@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+
+{% block content %}
+<script src="https://cdn.tailwindcss.com"></script>
+
+<div class="min-h-screen flex items-center justify-center p-6 bg-[#f8fafc]">
+    <div class="max-w-xl w-full">
+        <a href="{% url 'group_list' %}" class="inline-flex items-center text-sm font-bold text-gray-400 hover:text-indigo-600 mb-6 transition">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path d="M10 19l-7-7m0 0l7-7m-7 7h18" stroke-width="2"/></svg>
+            BACK TO DASHBOARD
+        </a>
+
+        <div class="bg-white rounded-[2.5rem] shadow-2xl shadow-indigo-100/50 p-10 border border-gray-50">
+            <h2 class="text-3xl font-extrabold text-gray-900 mb-2">
+                {% if group %}Update Group{% else %}New Group{% endif %}
+            </h2>
+            <p class="text-gray-400 mb-10 font-medium">Configure your shop's group settings.</p>
+
+            <form method="POST" class="space-y-8">
+                {% csrf_token %}
+                
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-gray-700 ml-1">GROUP NAME</label>
+                    <input type="text" name="name" value="{{ group.name|default:'' }}" placeholder="e.g. Aquarium Team" required
+                        class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition-all outline-none text-gray-700 font-medium">
+                </div>
+
+                <div class="space-y-2">
+                    <label class="text-sm font-bold text-gray-700 ml-1">DESCRIPTION</label>
+                    <textarea name="description" rows="4" placeholder="Briefly describe this group..."
+                        class="w-full px-6 py-4 bg-gray-50 border-none rounded-2xl focus:ring-2 focus:ring-indigo-500 transition-all outline-none text-gray-700 font-medium">{{ group.description|default:'' }}</textarea>
+                </div>
+
+                <div class="flex items-center p-4 bg-indigo-50 rounded-2xl">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" name="is_active" class="sr-only peer" {% if group.is_active or not group %}checked{% endif %}>
+                        <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-indigo-600"></div>
+                        <span class="ml-3 text-sm font-bold text-indigo-900 uppercase">Active Status</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold py-5 rounded-2xl shadow-xl shadow-indigo-200 transition-all transform hover:-translate-y-1">
+                    {% if group %}UPDATE SETTINGS{% else %}CONFIRM & CREATE{% endif %}
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Botlyticx Event{% endblock %}
+{% block content %}
+
+<!-- Events Page -->
+<style>
+  /* Basic layout */
+  .events-container{max-width:1150px;margin:36px auto;padding:24px;background:#fbfdfd;border-radius:12px;box-shadow:0 6px 18px rgba(15,20,30,0.04);font-family:Inter,system-ui,Arial,Helvetica,sans-serif}
+  .events-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;gap:12px}
+  .title-wrap{display:flex;flex-direction:column}
+  h1.events-title{font-size:22px;margin:0;color:#0f1724}
+  .controls{display:flex;gap:12px;align-items:center}
+  .btn-create{background:#0ea5a4;color:#fff;padding:10px 16px;border-radius:8px;border:none;font-weight:600;cursor:pointer;box-shadow:0 6px 12px rgba(14,165,164,0.12);transition:transform .12s ease}
+  .btn-create:hover{transform:translateY(-3px)}
+  /* Tabs */
+  .tabs{display:flex;gap:26px;border-bottom:1px solid #e6eef0;padding-bottom:14px;margin-bottom:18px}
+  .tab{padding:8px 0;color:#64748b;cursor:pointer;position:relative}
+  .tab.active{color:#059669;font-weight:600}
+  .tab.active::after{content:'';position:absolute;left:0;bottom:-14px;height:3px;width:100%;background:#10b981;border-radius:4px}
+  /* search + sort row */
+  .search-row{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:16px}
+  .search-box{display:flex;align-items:center;gap:10px;background:#fff;border-radius:8px;padding:8px 12px;box-shadow:0 4px 10px rgba(2,6,23,0.03)}
+  .search-box input{border:none;outline:none;padding:8px 6px;font-size:14px;width:320px}
+  .select, .small-btn{background:#fff;border:1px solid #e6eef0;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .filters{display:flex;gap:8px;align-items:center}
+  /* Events grid */
+  .events-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;margin-top:18px}
+  .card{background:#fff;border-radius:12px;padding:14px;box-shadow: 0 8px 20px rgba(12,20,30,0.04);transition:transform .18s ease, box-shadow .18s ease;overflow:hidden}
+  .card:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(12,20,30,0.08)}
+  .card .meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .card h3{margin:6px 0;font-size:16px;color:#0f1724}
+  .muted{font-size:13px;color:#64748b}
+  .badge{padding:6px 8px;border-radius:999px;font-weight:600;font-size:12px}
+  .badge.ongoing{background:#ecfdf5;color:#065f46}
+  .badge.completed{background:#eff6ff;color:#1e3a8a}
+  .badge.cancelled{background:#fff1f2;color:#9f1239}
+  .card .price{font-weight:700;color:#0f1724}
+  .card .actions{display:flex;gap:8px;margin-top:12px;align-items:center}
+  .icon-btn{padding:8px;border-radius:8px;border:1px solid #eef2f7;background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+  .icon-btn.delete{border-color:#fecaca;background:#fff5f5}
+  .small-muted{font-size:13px;color:#94a3b8}
+  /* Empty state */
+  .empty-state{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:36px 12px;color:#475569}
+  .illustration{max-width:300px;opacity:.98;transform:translateY(8px);transition:transform .3s ease}
+  /* Modal */
+  .modal-backdrop{position:fixed;inset:0;background:rgba(2,6,23,0.45);display:none;align-items:center;justify-content:center;z-index:60}
+  .modal{background:#fff;padding:18px;border-radius:12px;min-width:360px;max-width:720px;box-shadow:0 18px 40px rgba(2,6,23,0.28)}
+  .form-row{display:flex;gap:8px;margin-bottom:10px}
+  .form-row input, .form-row select, textarea{flex:1;padding:10px;border-radius:8px;border:1px solid #e6eef0;outline:none}
+  .modal .actions{display:flex;justify-content:flex-end;gap:10px;margin-top:12px}
+  /* small responsiveness */
+  @media (max-width:720px){
+    .search-box input{width:140px}
+    .events-container{margin:12px;padding:16px}
+  }
+
+  /* animation helpers */
+  .fade-in{animation:fadeIn .35s ease both}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .pop{animation:pop .18s ease both}
+  @keyframes pop{from{opacity:0;transform:scale(.98)}to{opacity:1;transform:scale(1)}}
+</style>
+
+<div class="events-container fade-in">
+  <div class="events-header">
+    <div class="title-wrap">
+      <h1 class="events-title">Events</h1>
+      <div class="small-muted">Manage your events — create, sort, filter and delete</div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-create" id="openCreate">+ Create Event</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs" id="statusTabs">
+    <div class="tab active" data-status="all">All</div>
+    <div class="tab" data-status="ongoing">Ongoing</div>
+    <div class="tab" data-status="completed">Completed</div>
+    <div class="tab" data-status="cancelled">Cancelled</div>
+  </div>
+
+  <!-- Search & Sort -->
+  <div class="search-row">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#94a3b8" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="11" cy="11" r="6" stroke="#94a3b8" stroke-linecap="round" stroke-linejoin="round"></circle></svg>
+        <input id="searchInput" placeholder="Search Events" />
+      </div>
+
+      <div class="filters">
+        <select id="sortBy" class="select">
+          <option value="date">Sort by Date</option>
+          <option value="name">Sort by Name</option>
+          <option value="cost">Sort by Cost</option>
+        </select>
+
+        <button id="toggleOrder" class="small-btn">Asc ⤴</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;align-items:center">
+      <label class="small-muted">Sort By</label>
+      <select id="statusFilter" class="select">
+        <option value="all">All statuses</option>
+        <option value="ongoing">Ongoing</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Events Grid -->
+  <div id="eventsArea">
+    <div class="events-grid" id="eventsGrid">
+      <!-- JS will render cards here -->
+    </div>
+
+    <div id="emptyState" class="empty-state" style="display:none">
+      <img src="{% static 'images/calendar-illustration.png' %}" alt="empty" class="illustration" onerror="this.style.display='none'">
+      <h3 style="margin-top:12px">You haven't created any events yet.</h3>
+      <div class="small-muted" style="margin-top:8px">Create your first event to get started</div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div id="modalBackdrop" class="modal-backdrop">
+  <div class="modal pop" role="dialog" aria-modal="true">
+    <h3 style="margin:0 0 8px 0">Create Event</h3>
+    <div class="form-row">
+      <input id="evName" placeholder="Event name" />
+      <select id="evStatus">
+        <option value="ongoing">Ongoing</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input id="evDate" type="date" />
+      <input id="evCost" type="number" placeholder="Cost (₹)" />
+    </div>
+    <div style="margin-bottom:8px">
+      <textarea id="evDesc" rows="3" placeholder="Short description" style="width:100%"></textarea>
+    </div>
+    <div class="actions">
+      <button class="small-btn" id="cancelModal">Cancel</button>
+      <button class="btn-create" id="saveEvent">Save Event</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Sample data (would come from backend in real app)
+  let events = [
+    {id:1,name:"Team Sprint Planning",date:"2025-11-20",cost:0,status:"ongoing",desc:"Sprint planning for product team."},
+    {id:2,name:"Product Launch",date:"2025-12-05",cost:5000,status:"completed",desc:"Launch event with partners."},
+    {id:3,name:"Quarterly Review",date:"2026-01-15",cost:1200,status:"ongoing",desc:"Review and metrics."},
+    {id:4,name:"Customer Meetup",date:"2025-10-08",cost:300,status:"cancelled",desc:"Local customer meetup."}
+  ];
+
+  // State
+  let currentStatusTab = 'all';
+  let sortBy = 'date';
+  let orderAsc = true;
+  const eventsGrid = document.getElementById('eventsGrid');
+  const emptyState = document.getElementById('emptyState');
+
+  // Helpers
+  function formatDate(d){
+    const opts = {year:'numeric',month:'short',day:'numeric'};
+    const date = new Date(d + 'T00:00:00');
+    return date.toLocaleDateString(undefined, opts);
+  }
+
+  function renderBadge(status){
+    if(status==='ongoing') return '<span class="badge ongoing">Ongoing</span>';
+    if(status==='completed') return '<span class="badge completed">Completed</span>';
+    return '<span class="badge cancelled">Cancelled</span>';
+  }
+
+  function renderEvents(){
+    const q = (document.getElementById('searchInput').value || '').toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+
+    // filter by tab/status/search
+    let filtered = events.filter(ev=>{
+      if(currentStatusTab !== 'all' && ev.status !== currentStatusTab) return false;
+      if(statusFilter !== 'all' && ev.status !== statusFilter) return false;
+      if(q && !(
+         (ev.name||'').toLowerCase().includes(q) ||
+         (ev.desc||'').toLowerCase().includes(q)
+      )) return false;
+      return true;
+    });
+
+    // sort
+    filtered.sort((a,b)=>{
+      let res = 0;
+      if(sortBy === 'date'){
+        res = new Date(a.date) - new Date(b.date);
+      } else if(sortBy === 'name'){
+        res = a.name.localeCompare(b.name);
+      } else if(sortBy === 'cost'){
+        res = (a.cost||0) - (b.cost||0);
+      }
+      return orderAsc ? res : -res;
+    });
+
+    // render
+    eventsGrid.innerHTML = '';
+    if(filtered.length === 0){
+      emptyState.style.display = 'flex';
+    } else {
+      emptyState.style.display = 'none';
+      for(const ev of filtered){
+        const card = document.createElement('div');
+        card.className = 'card fade-in';
+        card.innerHTML = `
+          <div class="meta">
+            <div class="muted">${formatDate(ev.date)}</div>
+            ${renderBadge(ev.status)}
+          </div>
+          <h3>${escapeHtml(ev.name)}</h3>
+          <div class="muted">${escapeHtml(ev.desc)}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+            <div class="price">₹ ${Number(ev.cost||0).toLocaleString()}</div>
+            <div class="small-muted">${ev.id} • ${ev.status}</div>
+          </div>
+          <div class="actions">
+            <button class="icon-btn" data-action="add" data-id="${ev.id}">➕ Add</button>
+            <button class="icon-btn" data-action="edit" data-id="${ev.id}">✏️ Edit</button>
+            <button class="icon-btn delete" data-action="delete" data-id="${ev.id}">🗑 Delete</button>
+          </div>
+        `;
+        eventsGrid.appendChild(card);
+      }
+    }
+  }
+
+  // small escape helper
+  function escapeHtml(s){ return String(s||'').replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]}); }
+
+  // Events actions
+  document.addEventListener('click', function(e){
+    const btn = e.target.closest('[data-action]');
+    if(btn){
+      const id = Number(btn.getAttribute('data-id'));
+      const action = btn.getAttribute('data-action');
+      if(action === 'delete'){
+        if(confirm('Delete this event?')){
+          events = events.filter(x=>x.id!==id);
+          renderEvents();
+        }
+      } else if(action === 'add'){
+        alert('Simulated "Add to calendar" for event id '+id);
+      } else if(action === 'edit'){
+        // simple edit: open modal & populate
+        const ev = events.find(x=>x.id===id);
+        if(ev){
+          openModal();
+          document.getElementById('evName').value = ev.name;
+          document.getElementById('evDate').value = ev.date;
+          document.getElementById('evCost').value = ev.cost;
+          document.getElementById('evStatus').value = ev.status;
+          document.getElementById('evDesc').value = ev.desc;
+          // when saving, replace existing if id present
+          document.getElementById('saveEvent').dataset.editId = id;
+        }
+      }
+    }
+  });
+
+  // Tab clicks
+  document.getElementById('statusTabs').addEventListener('click', function(e){
+    const t = e.target.closest('.tab');
+    if(!t) return;
+    document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    currentStatusTab = t.dataset.status || 'all';
+    renderEvents();
+  });
+
+  // Search & sort handlers
+  document.getElementById('searchInput').addEventListener('input', function(){ renderEvents(); });
+  document.getElementById('sortBy').addEventListener('change', function(e){ sortBy = e.target.value; renderEvents(); });
+  document.getElementById('toggleOrder').addEventListener('click', function(e){
+    orderAsc = !orderAsc;
+    e.target.textContent = orderAsc ? 'Asc ⤴' : 'Desc ⤵';
+    renderEvents();
+  });
+  document.getElementById('statusFilter').addEventListener('change', function(){ renderEvents(); });
+
+  // Modal open/close/save
+  const modal = document.getElementById('modalBackdrop');
+  document.getElementById('openCreate').addEventListener('click', openModal);
+  document.getElementById('cancelModal').addEventListener('click', closeModal);
+
+  function openModal(){
+    modal.style.display = 'flex';
+    // reset form
+    document.getElementById('evName').value = '';
+    document.getElementById('evDate').value = '';
+    document.getElementById('evCost').value = '';
+    document.getElementById('evStatus').value = 'ongoing';
+    document.getElementById('evDesc').value = '';
+    delete document.getElementById('saveEvent').dataset.editId;
+  }
+  function closeModal(){
+    modal.style.display = 'none';
+  }
+
+  // Save event
+  document.getElementById('saveEvent').addEventListener('click', function(){
+    const name = document.getElementById('evName').value.trim();
+    const date = document.getElementById('evDate').value;
+    const cost = Number(document.getElementById('evCost').value || 0);
+    const status = document.getElementById('evStatus').value;
+    const desc = document.getElementById('evDesc').value.trim();
+
+    if(!name || !date){
+      alert('Please provide event name and date.');
+      return;
+    }
+
+    const editId = this.dataset.editId ? Number(this.dataset.editId) : null;
+    if(editId){
+      const ev = events.find(x=>x.id===editId);
+      if(ev){
+        ev.name = name; ev.date = date; ev.cost = cost; ev.status = status; ev.desc = desc;
+      }
+    } else {
+      const newId = events.length ? Math.max(...events.map(e=>e.id)) + 1 : 1;
+      events.push({id:newId,name, date, cost, status, desc});
+    }
+
+    closeModal();
+    renderEvents();
+  });
+
+  // Close modal on backdrop click
+  modal.addEventListener('click', function(e){
+    if(e.target === modal) closeModal();
+  });
+
+  // initial render
+  renderEvents();
+</script>
+
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Create New Product{% endblock %}
+
+{% block extra_css %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+  :root{
+    --primary:#448f1b;
+    --accent:#a8ec59;
+    --card-bg: #ffffff;
+    --page-bg: #f6f8fa;
+    --muted:#6c757d;
+  }
+
+  body { background: var(--page-bg); font-family: Inter, "Segoe UI", Roboto, "Helvetica Neue", Arial; color: #1f2937; }
+
+  .product-card {
+    max-width: 920px;
+    margin: 36px auto;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(32,33,36,0.08);
+    transition: transform .22s ease, box-shadow .22s ease;
+    background: linear-gradient(180deg, rgba(255,255,255,0.98), var(--card-bg));
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(32,33,36,0.12); }
+
+  .product-card .card-header {
+    background: linear-gradient(90deg,var(--primary), var(--accent));
+    color: white;
+    padding: 18px 24px;
+  }
+  .product-card .card-header h3 { margin:0; font-weight:600; letter-spacing:0.2px; }
+
+  .product-body { padding: 22px; }
+
+  .subtle { color: var(--muted); font-size: .95rem; }
+
+  .form-label.required::after {
+    content: "*";
+    color: #d63384;
+    margin-left: 6px;
+    font-weight:700;
+  }
+
+  .input-group .input-icon {
+    width:42px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:#f4f6f8;
+    border-right: 1px solid #e9ecef;
+    border-top-left-radius:.375rem;
+    border-bottom-left-radius:.375rem;
+  }
+
+  .image-preview {
+    border-radius: .5rem;
+    border: 1px dashed #e9ecef;
+    background: #fbfdff;
+    padding: 8px;
+    min-height: 120px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    overflow:hidden;
+  }
+  .image-preview img { max-height:110px; object-fit:contain; }
+
+  .field-error { color:#b02a37; font-size:.9rem; margin-top:.25rem; }
+
+  .btn-save {
+    background: linear-gradient(90deg,var(--primary), var(--accent));
+    border: none;
+    box-shadow: 0 6px 18px rgba(13,110,253,0.12);
+  }
+
+  /* small responsive tweaks */
+  @media (max-width:767px){
+    .product-card { margin:18px; }
+  }
+</style>
+{% endblock extra_css %}
+
+{% block content %}
+<div class="product-card shadow-sm">
+  <div class="card-header d-flex align-items-center justify-content-between">
+    <div>
+      <h3 class="mb-0"><i class="bi bi-box-seam me-2"></i> Create New Product</h3>
+      
+    </div>
+    <div class="text-end">
+      <a href="{% url 'product_list' %}" class="btn btn-sm btn-light">
+        <i class="bi bi-arrow-left"></i> Back to products
+      </a>
+    </div>
+  </div>
+
+  <div class="product-body">
+    {% if errors.general %}
+      <div class="alert alert-danger">
+        <i class="bi bi-exclamation-triangle-fill"></i> {{ errors.general }}
+      </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data" novalidate class="needs-validation" id="productForm" action="{% url 'product_create' %}">
+      {% csrf_token %}
+      <div class="row g-3">
+        <!-- NAME -->
+        <div class="col-md-12">
+          <label class="form-label required" for="id_name">Product Name</label>
+          <input type="text" id="id_name" name="name" class="form-control form-control-lg" placeholder="Ex: Samsung Galaxy Buds Pro"
+                 value="{{ data.name|default_if_none:'' }}" required minlength="3" />
+          {% if errors.name %}
+            <div class="field-error">{{ errors.name }}</div>
+          {% endif %}
+          <div class="subtle mt-1">Choose a clear, concise product name.</div>
+        </div>
+
+        <!-- SKU -->
+        <div class="col-md-6">
+          <label class="form-label" for="id_sku">SKU</label>
+          <div class="input-group">
+            <span class="input-icon"><i class="bi bi-upc-scan"></i></span>
+            <input type="text" id="id_sku" name="sku" class="form-control" placeholder="Optional: SKU or leave blank to auto-generate"
+                   value="{{ data.sku|default_if_none:'' }}">
+          </div>
+          {% if errors.sku %}
+            <div class="field-error">{{ errors.sku }}</div>
+          {% endif %}
+        </div>
+
+        <!-- CATEGORY -->
+        <div class="col-md-6">
+          <label class="form-label" for="id_category">Category</label>
+          <select id="id_category" name="category" class="form-select">
+            <option value="">-- Select category --</option>
+            {% for category in categories %}
+              <option value="{{ category.pk }}"
+                {% if data.category and data.category|stringformat:"s" == category.pk|stringformat:"s" %}selected{% endif %}>
+                {{ category.name }}
+              </option>
+            {% endfor %}
+          </select>
+          {% if errors.category %}
+            <div class="field-error">{{ errors.category }}</div>
+          {% endif %}
+        </div>
+
+        <!-- PRICE -->
+        <div class="col-md-6">
+          <label class="form-label required" for="id_price">Price (₹)</label>
+          <input type="number" step="0.01" id="id_price" name="price" class="form-control" value="{{ data.price|default:'0.00' }}" required>
+          {% if errors.price %}
+            <div class="field-error">{{ errors.price }}</div>
+          {% endif %}
+        </div>
+
+        <!-- DISCOUNT PRICE -->
+        <div class="col-md-6">
+          <label class="form-label" for="id_discount_price">Discount Price (₹)</label>
+          <input type="number" step="0.01" id="id_discount_price" name="discount_price" class="form-control" value="{{ data.discount_price|default_if_none:'' }}">
+          {% if errors.discount_price %}
+            <div class="field-error">{{ errors.discount_price }}</div>
+          {% endif %}
+        </div>
+
+         <!-- IMAGE & PREVIEW -->
+        <div class="col-lg-8">
+          <label class="form-label" for="id_image">Product Image</label>
+          <input class="form-control" type="file" id="id_image" name="image" accept="image/*">
+          <div class="mt-2 image-preview" id="imagePreview">
+            {% if data.image_url %}
+              <img src="{{ data.image_url }}" alt="current image" id="previewImg">
+            {% else %}
+              <div class="subtle"><i class="bi bi-card-image me-2"></i>No image selected</div>
+            {% endif %}
+          </div>
+          {% if errors.image %}
+            <div class="field-error">{{ errors.image }}</div>
+          {% endif %}
+        </div>
+
+
+        <!-- STOCK -->
+        <div class="col-md-4">
+          <label class="form-label required" for="id_stock">Stock</label>
+          <input type="number" id="id_stock" name="stock" class="form-control" value="{{ data.stock|default:'0' }}" min="0" required>
+          {% if errors.stock %}
+            <div class="field-error">{{ errors.stock }}</div>
+          {% endif %}
+        </div>
+
+        
+
+       
+        <!-- DESCRIPTION -->
+        <div class="col-lg-12">
+          <label class="form-label" for="id_description">Description</label>
+          <textarea id="id_description" name="description" rows="6" class="form-control" placeholder="Write helpful details for customers...">{{ data.description|default_if_none:'' }}</textarea>
+          {% if errors.description %}
+            <div class="field-error">{{ errors.description }}</div>
+          {% endif %}
+          <div class="subtle mt-1">Tip: Include features, warranty, and usage info.</div>
+        </div>
+        <!-- ACTIVE -->
+        <div class="col-md-12 d-flex align-items-center">
+          <div class="form-check mt-3">
+            <input class="form-check-input" type="checkbox" value="on" id="id_is_active" name="is_active"
+              {% if data.is_active is not defined %}checked{% else %}{% if data.is_active == 'on' or data.is_active %}checked{% endif %}{% endif %}>
+            <label class="form-check-label fw-semibold" for="id_is_active">Active</label>
+            <div class="subtle">Uncheck to hide product from the store.</div>
+          </div>
+        </div>
+
+        <!-- BUTTONS -->
+        <div class="col-12 d-flex justify-content-between align-items-center mt-2">
+          <a href="{% url 'product_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-chevron-left"></i> Cancel
+          </a>
+
+          <div>
+            <button type="submit" class="btn btn-save btn-lg text-white">
+              <i class="bi bi-save2 me-1"></i> Save Product
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock content %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  // Client-side bootstrap validation + image preview + small helpers
+  (function () {
+    'use strict'
+    const form = document.getElementById('productForm');
+
+    form.addEventListener('submit', function (event) {
+      if (!form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      form.classList.add('was-validated');
+    }, false);
+
+    // Image preview
+    const imageInput = document.getElementById('id_image');
+    const previewWrap = document.getElementById('imagePreview');
+
+    imageInput.addEventListener('change', function (ev) {
+      const file = ev.target.files && ev.target.files[0];
+      previewWrap.innerHTML = '';
+      if (!file) {
+        previewWrap.innerHTML = '<div class="subtle"><i class="bi bi-card-image me-2"></i>No image selected</div>';
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        previewWrap.innerHTML = '<div class="field-error">Selected file is not an image.</div>';
+        return;
+      }
+      const img = document.createElement('img');
+      img.alt = 'Preview';
+      previewWrap.appendChild(img);
+
+      const reader = new FileReader();
+      reader.onload = function(e) { img.src = e.target.result; }
+      reader.readAsDataURL(file);
+    });
+
+    // optional: auto-generate slug preview (if you want to show slug client-side)
+    // const nameInput = document.getElementById('id_name');
+    // nameInput.addEventListener('blur', () => { /* you can make fetch to check slug uniqueness */ });
+
+  })();
+</script>
+{% endblock extra_js %}

@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}MonPetsShop - Dashboard{% endblock %}
+{% block content %}
+
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+*{box-sizing:border-box;font-family:Inter,Arial,sans-serif}
+body{margin:0;background:#f3f6fb}
+.dashboard{padding:24px}
+.header{background:#fff;border-radius:12px;padding:20px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.header h1{font-size:18px;margin:0;font-weight:600}
+.header .actions i{margin-left:16px;color:#6b7280;cursor:pointer}
+.filters{margin-top:16px;background:#fff;border-radius:12px;padding:16px;display:flex;gap:20px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.filters input,.filters select{padding:8px 12px;border:1px solid #e5e7eb;border-radius:8px}
+.grid{margin-top:20px;display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.card{background:#fff;border-radius:14px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.card h3{margin:0 0 16px;font-size:15px;font-weight:600}
+.stats{display:flex;gap:16px}
+.stat{flex:1;background:#f9fafb;border-radius:12px;padding:16px}
+.stat h4{margin:0;font-size:13px;color:#6b7280}
+.stat p{margin:6px 0 0;font-size:22px;font-weight:600}
+.stat span{font-size:12px;color:#22c55e}
+.chart-row{margin-top:20px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.table-card{margin-top:20px;background:#fff;border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.06)}
+.table-actions{display:flex;gap:10px;margin-bottom:10px}
+.table-actions input{flex:1;padding:8px;border-radius:8px;border:1px solid #e5e7eb}
+.filter-btn{padding:6px 12px;border-radius:20px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font-size:12px}
+.filter-btn.active{background:#a3d977;color:#fff;border:none}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead{background:#f3f4f6}
+th,td{padding:10px;text-align:left;border-bottom:1px solid #e5e7eb}
+.download{background:#3b82f6;color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px}
+</style>
+
+<div class="dashboard">
+
+<div class="header">
+<h1>MonPetsShop - Membership & Finance Overview</h1>
+<div class="actions">
+<i class="fa-solid fa-file-export" onclick="exportCSV()"></i>
+<i class="fa-solid fa-user"></i>
+<i class="fa-solid fa-gear"></i>
+</div>
+</div>
+
+<div class="filters">
+<input type="date">
+<input type="date">
+<select><option>Monthly</option></select>
+<select><option>Consumers</option></select>
+</div>
+
+<div class="grid">
+<div class="card">
+<h3>Key Financials (MTD)</h3>
+<div class="stats">
+<div class="stat"><h4>Total Revenue</h4><p id="rev">$250,000</p><span>+8.5% MoM</span></div>
+<div class="stat"><h4>Active Subscriptions</h4><p id="subs">17,550</p><span>+1.2% MoM</span></div>
+<div class="stat"><h4>Total Members</h4><p id="members">15,800</p><span>+10% MoM</span></div>
+</div>
+</div>
+
+<div class="card">
+<h3>Current Subscription Status</h3>
+<canvas id="donut"></canvas>
+</div>
+</div>
+
+<div class="chart-row">
+<div class="card">
+<h3>New User Acquisition Over Time</h3>
+<canvas id="line"></canvas>
+</div>
+<div class="card">
+<h3>Revenue & Payment Comparison</h3>
+<canvas id="bar"></canvas>
+</div>
+</div>
+
+<div class="table-card">
+<div class="table-actions">
+<input type="text" id="search" placeholder="Search">
+<button class="filter-btn active" onclick="setFilter('All')">All</button>
+<button class="filter-btn" onclick="setFilter('Paid')">Paid</button>
+<button class="filter-btn" onclick="setFilter('Pending')">Pending</button>
+<button class="filter-btn" onclick="setFilter('Partial')">Partial</button>
+<button class="filter-btn" onclick="setFilter('Overdue')">Overdue</button>
+</div>
+
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Member Name</th>
+<th>Payment Mode</th>
+<th>Status</th>
+<th>Total Due</th>
+<th>Last Payment</th>
+<th></th>
+</tr>
+</thead>
+<tbody id="tableBody"></tbody>
+</table>
+</div>
+
+</div>
+
+<script>
+let data=[]
+const statuses=["Paid","Pending","Partial","Overdue"]
+for(let i=1;i<=100;i++){
+data.push({
+id:i,
+name:"Member "+i,
+mode:["Cash","Card","UPI","Net Banking"][i%4],
+status:statuses[i%4],
+due:(Math.random()*5000).toFixed(2),
+date:"2025-07-"+((i%28)+1)
+})
+}
+let currentFilter="All"
+
+function renderTable(){
+const q=document.getElementById("search").value.toLowerCase()
+const body=document.getElementById("tableBody")
+body.innerHTML=""
+data.filter(d=>{
+return (currentFilter==="All"||d.status===currentFilter)&&
+(d.name.toLowerCase().includes(q))
+}).forEach(d=>{
+body.innerHTML+=`
+<tr>
+<td>${d.id}</td>
+<td>${d.name}</td>
+<td>${d.mode}</td>
+<td>${d.status}</td>
+<td>$${d.due}</td>
+<td>${d.date}</td>
+<td><button class="download" onclick="alert('Invoice ${d.id}')">Download Invoice</button></td>
+</tr>`
+})
+}
+
+function setFilter(f){
+currentFilter=f
+document.querySelectorAll(".filter-btn").forEach(b=>b.classList.remove("active"))
+event.target.classList.add("active")
+renderTable()
+}
+
+document.getElementById("search").addEventListener("input",renderTable)
+renderTable()
+
+new Chart(document.getElementById("donut"),{
+type:"doughnut",
+data:{labels:["Paid","Pending","Overdue"],datasets:[{data:[60,30,10],backgroundColor:["#a3d977","#60a5fa","#fbbf24"]}]},
+options:{plugins:{legend:{position:"right"}}}
+})
+
+new Chart(document.getElementById("line"),{
+type:"line",
+data:{labels:["Jan","Feb","Mar","Apr","May","Jun"],datasets:[
+{data:[10,30,45,60,80,95],borderColor:"#a3d977"},
+{data:[5,20,35,55,65,75],borderColor:"#60a5fa"}
+]},
+options:{responsive:true}
+})
+
+new Chart(document.getElementById("bar"),{
+type:"bar",
+data:{labels:["Jan","Feb","Mar","Apr","May","Jun"],datasets:[
+{label:"Paid",data:[30,20,25,35,40,38],backgroundColor:"#a3d977"},
+{label:"Not Paid",data:[10,15,12,14,18,20],backgroundColor:"#fbbf24"}
+]}
+})
+
+function exportCSV(){alert("CSV Exported")}
+</script>
+
+{% endblock %}
